@@ -1,0 +1,110 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML 문서</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f5f7fa;
+      --surface: #fff;
+      --text: #182230;
+      --muted: #475569;
+      --line: #d8e0ea;
+      --link: #1748a2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121821;
+        --surface: #1c2532;
+        --text: #edf2f8;
+        --muted: #b4c1d3;
+        --line: #374556;
+        --link: #9bc4ff;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 1rem / 1.5 system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 42rem;
+      margin-inline: auto;
+      padding: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 { margin: 0; font-size: 1.75rem; }
+    a { color: var(--link); }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+    ul, .empty {
+      margin: 0;
+      padding: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+    }
+
+    ul { list-style: none; }
+    li + li { border-top: 1px solid var(--line); }
+    li a { display: block; padding: .8rem 1.1rem; overflow-wrap: anywhere; }
+    .empty { padding: 1.1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>HTML 문서</h1>
+      {% if site.github.repository_url %}
+        <a href="{{ site.github.repository_url | escape }}/upload/main/html">GitHub에서 파일 추가</a>
+      {% endif %}
+    </header>
+
+    {% capture document_links %}
+      {%- assign files = site.static_files | sort_natural: 'path' -%}
+      {%- for file in files -%}
+        {%- assign extension = file.extname | downcase -%}
+        {%- assign folder = file.path | slice: 0, 6 -%}
+        {%- if folder == '/html/' -%}
+          {%- if extension == '.html' or extension == '.htm' -%}
+            {%- assign path = file.path | remove_first: '/html/' -%}
+            {%- assign segments = path | split: '/' -%}
+            {%- capture link_path -%}
+              {%- for segment in segments -%}
+                {{- segment | url_encode | replace: '+', '%20' -}}
+                {%- unless forloop.last -%}/{%- endunless -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            <li><a href="{{ '/html/' | relative_url }}{{ link_path | escape }}">{{ path | escape }}</a></li>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {% endcapture %}
+    {% assign document_links = document_links | strip %}
+
+    {% if document_links == '' %}
+      <p class="empty">등록된 HTML 문서가 없습니다.</p>
+    {% else %}
+      <ul role="list">{{ document_links }}</ul>
+    {% endif %}
+  </main>
+</body>
+</html>

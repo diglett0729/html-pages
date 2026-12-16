@@ -1,0 +1,191 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Android Java 린트 도입 가이드 · pstack</title>
+<style>
+:root{--ink:#152e31;--shade:#52666b;--g:#006654;--line:#d5dfdd;--paper:#fff;--accent:#c3faac}
+*{box-sizing:border-box}html{scroll-padding-top:65px}body{margin:0;background:#f5f7f4;color:var(--ink);font:16px/1.74 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.014em}
+main,nav>div,header>div,footer{width:min(100% - 40px,940px);margin:auto}a{color:var(--g);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#8a400d}
+header{background:#102f31;color:#f6fff9;border-top:5px solid #b6ed9e}header>div{padding:30px 0 34px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px;color:#c7dcd9;letter-spacing:.03em}.top b{color:var(--accent);letter-spacing:.09em}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,5vw,43px);line-height:1.27;letter-spacing:-.05em;margin:25px 0 13px}header p{max-width:800px;color:#dcece7;font-size:17px;line-height:1.7}header p strong{color:var(--accent)}.env{display:flex;gap:6px 8px;flex-wrap:wrap;margin-top:22px}.env span{font:500 12px/1.5 ui-monospace,Consolas,monospace;border:1px solid #45625d;padding:3px 9px;border-radius:6px;color:#e5f6f1}
+nav{background:#fff;border-bottom:1px solid #cedbd6;position:sticky;top:0;z-index:2}nav>div{display:flex;gap:26px;overflow:auto;white-space:nowrap}nav a{text-decoration:none;font-weight:700;font-size:14px;padding:13px 0}section{margin:20px 0;background:white;border:1px solid var(--line);border-radius:14px;padding:26px 30px}h2{font-size:24px;line-height:1.42;letter-spacing:-.04em}h3{font-size:18px;line-height:1.5;letter-spacing:-.035em;margin:23px 0 6px}p{margin-top:10px}p,li{max-width:80ch}p + p{margin-top:12px}
+small,.small,.sub{font-size:14px;color:var(--shade)}.sub{margin-top:3px}.head{display:flex;gap:14px;align-items:flex-start;margin-bottom:15px}.num{flex:0 0 39px;height:39px;border-radius:10px;text-align:center;color:#d3ffcd;background:#123f3b;font:700 17px/39px ui-monospace,monospace}
+code{font: .89em/1.55 ui-monospace,Consolas,"Liberation Mono",monospace;letter-spacing:0;background:#eef3ef;color:#074e48;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}figure{background:#102c32;color:#f2fbfa;border-radius:10px;overflow:hidden;margin:14px 0}figcaption{padding:7px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #345157;font-size:13px;font-weight:600;color:#c6ebdc}button{white-space:nowrap;cursor:pointer;font:inherit;font-size:12px;border-radius:6px;border:1px solid #64807b;color:#d0f8e7;background:#25464b;padding:3px 11px}button:hover{background:#396361}
+pre{margin:0;max-width:100%;overflow-x:scroll;white-space:pre;word-break:normal;overflow-wrap:normal;tab-size:4;padding:14px 17px 15px;scrollbar-color:#80afa3 #173b40;font:14px/1.63 ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:0}pre code{font:inherit;color:inherit;background:none;padding:0;display:block;min-width:max-content;white-space:pre;overflow-wrap:normal}
+.ranks{margin:19px 0 10px;border-top:2px solid var(--ink)}.rr{display:grid;grid-template-columns:32px 1.04fr 1.48fr 100px;align-items:center;gap:14px;padding:13px 5px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);line-height:1.55}.rr:hover{background:#f1faf4}.rr span.idx{font:600 15px ui-monospace,monospace;color:var(--g)}.rr b{display:block;line-height:1.36}.rr .ev{color:var(--shade);display:block;font-size:13px;margin-top:4px}.rr .role{font-size:14px}.rr em{font-size:12px;justify-self:end;padding:4px 9px;font-style:normal;font-weight:700;background:#eef2f4;border-radius:5px;color:#425459}.rr em.prime{background:#dcf4e9;color:#006345}.rr em.warn{background:#fff1d3;color:#7a4814}
+.tip{margin-top:16px;padding:14px 17px;border-left:4px solid #118570;background:#ecf7f0;border-radius:0 9px 9px 0;font-size:15px}.tip strong{color:#035845}.tip.warm{background:#fff6e8;border-color:#b97c23}.tip.warm strong{color:#7a4200}
+.links{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding-top:14px;margin:20px 0 0;border-top:1px solid var(--line);font-size:13px;max-width:none}.links b{color:#516569}.links a{font-weight:500;text-decoration:none}.links a:hover{text-decoration:underline}
+ul,ol{margin:10px 0;padding-left:1.35em}li+li{margin-top:7px}li::marker{font-weight:700;color:var(--g)}.cap{margin:36px 0 -6px 2px;font-size:14px;font-weight:750;color:var(--g);letter-spacing:.025em}.matrix{margin:15px 0 8px;border-top:1px solid var(--line)}.line{display:grid;grid-template-columns:170px 1fr;gap:15px;border-bottom:1px solid var(--line);padding:11px 0;font-size:15px}.line b{color:#005e50}.line p{margin:0}footer{font-size:13px;color:var(--shade);padding:5px 0 40px}.toplink{font-size:14px;display:inline-block;margin-bottom:9px}
+@media(max-width:660px){main,nav>div,header>div,footer{width:calc(100% - 28px)}body{font-size:15px}header>div{padding:21px 2px 24px}header p{font-size:15px}h1{font-size:29px;margin:19px 0 10px}h2{font-size:20px}h3{font-size:17px}.head{gap:10px}.num{flex-basis:32px;height:32px;line-height:32px;font-size:15px}section{padding:19px 16px;margin:14px 0}.rr{grid-template-columns:23px 1fr auto;align-items:start;gap:5px 8px;padding:13px 1px}.rr .role{grid-row:2;grid-column:2/4}.rr em{grid-column:3;grid-row:1;font-size:11px;padding:3px 6px}.rr .ev{font-size:12px}.rr .idx{padding-top:3px}.line{grid-template-columns:1fr;gap:2px}.sub{font-size:13px}nav>div{gap:17px}nav a{font-size:13px}.tip{padding:12px;font-size:14px}pre{font-size:13px;padding:12px}.top{font-size:12px}.links{gap:6px 13px}.cap{margin-top:25px}.env{margin-top:17px}.env span{font-size:11px}.small{font-size:13px}}
+@media print{body{background:white;font-size:10.5pt}nav,button,.toplink{display:none}header,header p,header strong,.top,.top b,.env span,header p strong{color:#123c34;background:white}header>div{padding:5px 0 12px}main,header>div,footer{width:100%}h1{font-size:24pt}h2{font-size:16pt}section{border:0;padding:9px 0;margin:12px 0}figure,pre,figcaption{color:#102f31;background:#f1f4f3}pre{font-size:8pt;overflow-x:auto}pre code{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}figure,.head,.rr,.tip,.line{break-inside:avoid}h2,h3,.head,.cap{break-after:avoid}.num{background:#fff;color:#045440}.cap{margin-top:12px}}
+</style></head><body id="start">
+<header><div><div class="top"><b>ANDROID JAVA &nbsp; / &nbsp; pstack</b><span>조사 기준 &nbsp; 2026. 12. 17.</span></div>
+<h1>Android Java 린트 도입 가이드</h1>
+<p><strong>Android Lint</strong>로 기기 호환성을 확인하고, <strong>ArchUnit</strong>으로 화면과 데이터 계층의 경계를 지킵니다. <strong>PMD·CPD</strong>로 복잡하거나 복제된 코드를 찾아 리팩터링 순서를 정합니다.</p>
+<div class="env"><span>Java 8 소스</span><span>빌드 JDK 17</span><span>AGP 7.4.2</span><span>Gradle 7.6</span><span>minSdk 23</span><span>Views · XML</span><span>Lombok</span></div>
+</div></header>
+<nav aria-label="목차"><div><a href="#rank">우선순위</a><a href="#t1">먼저 적용</a><a href="#t4">팀 규칙</a><a href="#t6">추가 도구</a><a href="#workflow">pstack · PR</a></div></nav>
+<main>
+<section id="rank"><h2>어떤 문제부터 막을까</h2>
+<p>현재 빌드에서 적용하기 쉬운지, Android와 Java에서 어떤 문제를 잡는지, 에이전트가 오류 메시지를 보고 코드를 고칠 수 있는지를 우선했습니다. 공식 지원과 GitHub 인기도를 함께 반영했습니다.</p><div class="ranks"><a class="rr" href="#t1"><span class="idx">01</span><span><b>Android Lint + AndroidX 주석</b><span class="ev">Google · Android 공식</span></span><span class="role">구형 OS에서 동작하지 않는 API, 권한 누락, 잘못된 스레드 호출과 리소스 사용</span><em class="prime">먼저 적용</em></a><a class="rr" href="#t2"><span class="idx">02</span><span><b>ArchUnit</b><span class="ev">TNG · ★ 3.9k</span></span><span class="role">UI의 데이터 소스 직접 참조, 기능 간 순환 의존성을 JVM 테스트로 차단</span><em class="prime">먼저 적용</em></a><a class="rr" href="#t3"><span class="idx">03</span><span><b>PMD + CPD</b><span class="ev">PMD 프로젝트 · ★ 5.6k</span></span><span class="role">과도한 분기와 책임 집중, Java·XML 복제 후보를 찾아 개선 순서 결정</span><em class="prime">우선 보고</em></a><a class="rr" href="#t4"><span class="idx">04</span><span><b>Custom Android Lint</b><span class="ev">Google 공식 샘플 · ★ 1.0k</span></span><span class="role">여러 화면이 공유하는 XML 규격, 라이브러리 호출 규칙 위반을 IDE에서 표시</span><em class="">반복 시</em></a><a class="rr" href="#t5"><span class="idx">05</span><span><b>Semgrep CE</b><span class="ev">Semgrep · ★ 18.4k</span></span><span class="role">Java에서 반복되는 금지 호출을 짧은 YAML 규칙으로 검사</span><em class="">빠른 실험</em></a><a class="rr" href="#t6"><span class="idx">06</span><span><b>Checkstyle</b><span class="ev">Checkstyle · ★ 9.7k</span></span><span class="role">특정 import와 명명 규칙을 소스 단계에서 검사</span><em class="">선택</em></a><a class="rr" href="#t7"><span class="idx">07</span><span><b>Spotless</b><span class="ev">DiffPlug · ★ 5.8k</span></span><span class="role">변경 파일의 서식 자동화. Google 포매터는 별도 런타임 확인 필요</span><em class="">선택</em></a><a class="rr" href="#t8"><span class="idx">08</span><span><b>Error Prone + NullAway</b><span class="ev">Google · ★ 7.3k / Apache · ★ 4.1k</span></span><span class="role">컴파일 단계에서 Java API 오용과 null 역참조 가능성 확인</span><em class="warn">환경 정비 후</em></a></div><p class="small">★는 조사 시점 GitHub 저장소의 반올림 표시값입니다. Android Lint 본체는 Google 공식 지원을 근거로 삼았습니다. 4위는 1위의 확장 방식이며, 스타 수는 샘플 저장소 기준입니다. CPD는 PMD에 포함됩니다.</p>
+<h3>Lauren Tan의 ‘미쉐린 주방’을 적용하는 법</h3>
+<p>Tan은 에이전트가 실수하는 지점을 관찰하고, 올바른 구현 경로가 하나로 모이도록 코드 구조와 검사 규칙을 설계한다고 설명합니다. pstack의 <code>correct</code>는 같은 실수가 두 번 발생하면 구조와 타입으로 막을 수 있는지 살핀 뒤, 필요한 린트나 테스트를 만들고 과거 실패 사례로 검증하도록 안내합니다.</p>
+<div class="tip"><strong>예를 들어</strong> 두 화면이 각각 서버 호출을 구현했다면 공통 Repository를 먼저 만듭니다. 화면 패키지에서 원격 데이터 소스를 직접 참조하면 ArchUnit이 실패하도록 하고, 오류 메시지에 사용할 Repository 이름을 넣습니다.</div>
+<p class="small">도구 순위와 예시는 위 원칙을 Android 앱에 적용한 제안입니다. Tan 개인의 Android 도구 사용 이력은 공개 자료에서 확인되지 않았습니다.</p><p class="links"><b>근거</b><a href="https://mwolf.dev/library/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex" target="_blank" rel="noreferrer">Tan 인터뷰 28~32분 ↗</a><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noreferrer">Tan 발표 ↗</a><a href="https://github.com/cursor/plugins/blob/main/harness/pstack/claude-code/skills/correct/SKILL.md" target="_blank" rel="noreferrer">pstack correct ↗</a><a href="https://developer.android.com/topic/architecture/recommendations" target="_blank" rel="noreferrer">Android 권장 구조 ↗</a><a href="https://developer.android.com/topic/modularization" target="_blank" rel="noreferrer">모듈화 ↗</a></p></section><div class="cap">01 &nbsp; / &nbsp; 현재 프로젝트에서 먼저 적용할 세 가지</div><section id="t1" class="chapter"><div class="head"><span class="num">01</span><div><h2>Android Lint + AndroidX 주석</h2><div class="sub">Google 공식 · Android Studio와 Android Gradle Plugin에 통합</div></div></div><p>기존 빌드로 바로 시작할 수 있습니다. SDK, 매니페스트, 리소스, Java 호출을 함께 살펴보는 검사라서 Android 앱에서 첫 번째로 추천합니다.</p>
+<div class="matrix">
+<div class="line"><b>NewApi</b><p>minSdk 23에서 사용할 수 없는 API를 버전 검사나 호환 처리 없이 호출했는지 확인합니다.</p></div>
+<div class="line"><b>MissingPermission</b><p>권한이 필요한 API 사용 지점에서 선언과 권한 확인이 빠졌을 가능성을 찾습니다.</p></div>
+<div class="line"><b>WrongThread</b><p><code>@MainThread</code>와 <code>@WorkerThread</code> 등으로 선언한 호출 조건의 위반을 찾습니다. 사진 압축이나 UI 갱신 메서드에 유용합니다.</p></div>
+<div class="line"><b>HardcodedText</b><p>레이아웃 XML에 직접 넣은 표시 문자열을 찾습니다. 다국어 대응이 필요한 앱에서는 <code>@string/...</code>으로 옮깁니다.</p></div>
+</div><p>반환값을 무시하면 저장에 실패할 수 있는 메서드에는 <code>@CheckResult</code>를 붙입니다. AndroidX 주석은 호출자가 지켜야 할 조건을 Lint와 IDE에 알립니다. 실제 스레드를 변경하거나 저장 성공을 보장하는 기능은 없습니다.</p><figure><figcaption><span>빌드 변형 확인 후 검사 · Bash / WSL</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="빌드 변형 확인 후 검사 · Bash / WSL"><code data-lang="bash">./gradlew :app:tasks --all
+./gradlew :app:lintDomesticDebug</code></pre></figure><p class="small">모듈 이름은 <code>app</code>, 변형은 <code>domesticDebug</code>로 가정했습니다. 작업 목록에서 실제 이름을 확인합니다. Windows 명령 프롬프트에서는 <code>gradlew.bat</code>을 사용합니다. <code>lint</code>만 실행하면 기본 변형만 검사하므로 다른 제품과 배포용 변형은 별도로 실행합니다.</p><figure><figcaption><span>app/build.gradle · Groovy · 기존 android 블록에 병합</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="app/build.gradle · Groovy · 기존 android 블록에 병합"><code data-lang="groovy">android {
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        baseline = file(&quot;lint-baseline.xml&quot;)
+    }
+}</code></pre></figure><div class="tip"><strong>기준선 운영</strong> 첫 검사 결과에서 바로 고칠 오류를 분리한 뒤 기존 위반 목록을 기준선으로 저장합니다. 처음 파일을 만들 때 빌드가 중단될 수 있어 파일 내용을 검토하고 같은 검사를 다시 실행합니다. 이후에는 기준선 밖의 오류가 빌드를 중단합니다. 경고는 계속 표시합니다. 다른 변형에만 있는 기존 위반은 별도 검토합니다.</div><p class="small">CI에서 기준선을 매번 생성하면 새 위반을 숨길 수 있습니다. 파일을 버전 관리하고, 누락 시 검사를 실패시키며, 변경 이유를 PR에 남깁니다. 기본 오류를 포함한 전체 검사 목록을 유지하고 <code>checkOnly</code>로 세 가지 검사만 남기지 않습니다.</p><p class="links"><b>근거</b><a href="https://developer.android.com/studio/write/lint" target="_blank" rel="noreferrer">Android Lint ↗</a><a href="https://developer.android.com/reference/tools/gradle-api/7.4/com/android/build/api/dsl/Lint" target="_blank" rel="noreferrer">AGP 7.4 Lint DSL ↗</a><a href="https://developer.android.com/studio/write/annotations" target="_blank" rel="noreferrer">AndroidX 주석 ↗</a><a href="https://googlesamples.github.io/android-custom-lint-rules/checks/NewApi.md.html" target="_blank" rel="noreferrer">NewApi ↗</a><a href="https://googlesamples.github.io/android-custom-lint-rules/checks/MissingPermission.md.html" target="_blank" rel="noreferrer">MissingPermission ↗</a><a href="https://googlesamples.github.io/android-custom-lint-rules/checks/WrongThread.md.html" target="_blank" rel="noreferrer">WrongThread ↗</a><a href="https://googlesamples.github.io/android-custom-lint-rules/checks/HardcodedText.md.html" target="_blank" rel="noreferrer">HardcodedText ↗</a></p></section><section id="t2" class="chapter"><div class="head"><span class="num">02</span><div><h2>ArchUnit</h2><div class="sub">TNG · ★ 3.9k · 컴파일된 Java 클래스의 의존 관계를 검사하는 테스트 라이브러리</div></div></div><p><strong>아키텍처가 우선이라면 이 도구에 가장 많은 설계 시간을 쓰세요.</strong> 한 모듈 안에서도 패키지 경계를 검사할 수 있습니다. Google은 UI에서 데이터 소스에 직접 접근하지 않고 Repository를 거치도록 권장합니다. 이 원칙을 코드로 표현하는 예입니다.</p><figure><figcaption><span>app/build.gradle · 기존 JUnit 4가 있으면 중복 추가 생략</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="app/build.gradle · 기존 JUnit 4가 있으면 중복 추가 생략"><code data-lang="groovy">dependencies {
+    testImplementation &#x27;junit:junit:4.13.2&#x27;
+    testImplementation &#x27;com.tngtech.archunit:archunit:1.5.1&#x27;
+}</code></pre></figure><figure><figcaption><span>app/src/test/java/quality/ArchitectureTest.java</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="app/src/test/java/quality/ArchitectureTest.java"><code data-lang="java">package quality;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.Test;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+public class ArchitectureTest {
+    @Test
+    public void uiUsesRepository() {
+        JavaClasses app = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages(&quot;com.example.inspection&quot;);
+
+        noClasses().that().resideInAPackage(&quot;..ui..&quot;)
+                .should().dependOnClassesThat()
+                .resideInAnyPackage(&quot;..data.remote..&quot;, &quot;..data.local..&quot;)
+                .because(&quot;화면에서 원격·로컬 구현을 직접 참조하지 말고 InspectionRepository를 사용하세요.&quot;)
+                .check(app);
+    }
+}</code></pre></figure><figure><figcaption><span>로컬 JVM 테스트 · 기기 불필요</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="로컬 JVM 테스트 · 기기 불필요"><code data-lang="bash">./gradlew :app:testDomesticDebugUnitTest --tests &#x27;quality.ArchitectureTest&#x27;</code></pre></figure><p><strong>바꿔야 할 값</strong>은 소스의 실제 루트 패키지, 화면과 데이터 소스 패키지, 권장 클래스 이름입니다. <code>applicationId</code>의 빌드 접미사를 그대로 붙이지 마세요. 이 테스트는 지정한 패키지 간의 직접 의존성을 검사합니다. 모든 간접 경로나 외부 통신을 알아내지는 못합니다.</p>
+<h3>처음 추가할 규칙 두 가지</h3><ul>
+<li>먼저 신규 화면 한 곳에 위 규칙을 적용합니다. UI에 원격 구현 타입 필드를 테스트용으로 추가하면 의존성 규칙이 실패하고, Repository를 사용하면 통과하는지 확인합니다. 테스트 수와 실제 위반 클래스도 확인합니다.</li>
+<li>기능별 패키지가 일정해지면 <code>feature.search</code>와 <code>feature.inspection</code>처럼 서로를 참조하는 순환을 검사합니다. 아래 식은 위 테스트의 <code>app</code> 변수를 사용합니다.</li></ul><figure><figcaption><span>선택 · feature 바로 아래의 패키지끼리 순환 검사</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="선택 · feature 바로 아래의 패키지끼리 순환 검사"><code data-lang="java">com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices()
+        .matching(&quot;com.example.inspection.feature.(*)..&quot;)
+        .should().beFreeOfCycles()
+        .check(app);</code></pre></figure><div class="tip"><strong>기존 구조 위반이 많을 때</strong> 규칙을 <code>FreezingArchRule.freeze(rule)</code>로 감싸고 최초 한 번만 로컬에서 <code>freeze.store.default.allowStoreCreation=true</code>를 허용합니다. 저장한 위반 목록을 Git에 넣고 CI에서는 새 저장소 생성과 자동 재등록을 허용하지 않습니다. 서로 다른 변형에서 같은 기록을 갱신해 위반이 사라지지 않는지도 확인합니다.</div>
+<p class="small">장기적으로는 순수 Java 로직을 별도 모듈에 두고 UI와 구현 모듈의 의존 경로를 제한하면, 일부 잘못된 참조는 컴파일 단계에서 막을 수 있습니다. ArchUnit은 남아 있는 경계를 검사합니다.</p><p class="links"><b>근거</b><a href="https://github.com/TNG/ArchUnit" target="_blank" rel="noreferrer">ArchUnit ↗</a><a href="https://www.archunit.org/userguide/html/000_Index.html" target="_blank" rel="noreferrer">사용 설명서 ↗</a><a href="https://developer.android.com/topic/architecture/recommendations" target="_blank" rel="noreferrer">Android 권장 구조 ↗</a><a href="https://developer.android.com/training/testing/local-tests" target="_blank" rel="noreferrer">로컬 테스트 ↗</a><a href="https://developer.android.com/studio/test/command-line" target="_blank" rel="noreferrer">테스트 명령 ↗</a><a href="https://www.youtube.com/watch?v=rL2j4up52Wc" target="_blank" rel="noreferrer">Android 사용 발표 ↗</a></p></section><section id="t3" class="chapter"><div class="head"><span class="num">03</span><div><h2>PMD + CPD</h2><div class="sub">PMD 프로젝트 · ★ 5.6k · PMD 7 CLI에서 두 명령을 함께 제공</div></div></div><p>복사해서 만든 화면이 많다면 CPD부터 실행할 가치가 있습니다. PMD는 복잡해진 메서드와 클래스 후보를 찾고, CPD는 토큰이 반복되는 구간과 파일 위치를 보여줍니다. 사내에 반입한 PMD 7 배포본의 <code>bin</code>을 PATH에 두고 프로젝트 루트에서 실행하는 예시입니다.</p><figure><figcaption><span>Java 복제 구간 · 기본 비교 후 이름과 상수 차이를 무시한 비교</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="Java 복제 구간 · 기본 비교 후 이름과 상수 차이를 무시한 비교"><code data-lang="bash">pmd cpd --dir app/src/main/java --language java --minimum-tokens 100 --no-fail-on-violation
+pmd cpd --dir app/src/main/java --language java --minimum-tokens 100 \
+  --ignore-identifiers --ignore-literals --no-fail-on-violation</code></pre></figure><figure><figcaption><span>Android 레이아웃 · XML로 별도 실행</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="Android 레이아웃 · XML로 별도 실행"><code data-lang="bash">pmd cpd --dir app/src/main/res/layout --language xml --minimum-tokens 100 --no-fail-on-violation</code></pre></figure><p><strong>100은 처음 시도해 볼 토큰 수</strong>입니다. 줄 수와 다릅니다. 두 번째 Java 검사는 변수명과 상수만 바꾼 Adapter를 찾는 데 유리하지만 용도가 다른 코드도 묶일 수 있습니다. XML은 동일한 구조가 반복되기 쉬워 사람이 검토합니다. <code>--dir</code>를 추가하면 제품별 소스나 <code>layout-land</code>도 비교할 수 있습니다.</p><figure><figcaption><span>quality/pmd.xml · 설계 규칙 세 개로 시작</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="quality/pmd.xml · 설계 규칙 세 개로 시작"><code data-lang="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;ruleset name=&quot;Android Java design&quot; xmlns=&quot;http://pmd.sourceforge.net/ruleset/2.0.0&quot;&gt;
+    &lt;description&gt;검토할 복잡도와 책임 집중 신호&lt;/description&gt;
+    &lt;rule ref=&quot;category/java/design.xml/CognitiveComplexity&quot;/&gt;
+    &lt;rule ref=&quot;category/java/design.xml/GodClass&quot;/&gt;
+    &lt;rule ref=&quot;category/java/design.xml/ExcessiveParameterList&quot;/&gt;
+&lt;/ruleset&gt;</code></pre></figure><figure><figcaption><span>Java 8 소스 검사 · 보고 전용</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="Java 8 소스 검사 · 보고 전용"><code data-lang="bash">pmd check --dir app/src/main/java --use-version java-1.8 \
+  --rulesets quality/pmd.xml --format text --no-fail-on-violation</code></pre></figure><ul><li><b>CognitiveComplexity</b>는 중첩된 분기와 반복 때문에 이해하기 어려운 메서드를 찾습니다. 공식 기본 보고 기준은 15입니다.</li>
+<li><b>GodClass</b>는 복잡도와 응집도 등 여러 지표로 역할이 집중된 클래스를 추립니다. 촬영, 압축, 저장, 전송까지 맡는 Activity가 좋은 검토 대상입니다.</li>
+<li><b>ExcessiveParameterList</b>는 같은 타입의 값이 길게 늘어서 호출 순서를 혼동하기 쉬운 메서드를 찾는 데 도움이 됩니다.</li></ul>
+<div class="tip warm"><strong>도입 초기에는 보고만</strong> <code>--no-fail-on-violation</code>은 위반이 발견돼도 명령을 성공으로 종료합니다. 신규 위반만 선별하지는 않습니다. 별도 차이 비교를 마련하기 전에는 결과를 PR에 첨부합니다. 분석 오류는 숨기지 마세요. 타입 해석이 필요한 규칙에는 <code>--aux-classpath</code>로 Android SDK와 해당 변형의 의존성을 제공합니다.</div><p class="links"><b>근거</b><a href="https://github.com/pmd/pmd" target="_blank" rel="noreferrer">PMD ↗</a><a href="https://docs.pmd-code.org/latest/pmd_userdocs_installation.html" target="_blank" rel="noreferrer">PMD 설치 ↗</a><a href="https://docs.pmd-code.org/latest/pmd_rules_java_design.html" target="_blank" rel="noreferrer">설계 규칙 ↗</a><a href="https://docs.pmd-code.org/latest/pmd_userdocs_cli_reference.html" target="_blank" rel="noreferrer">PMD CLI ↗</a><a href="https://docs.pmd-code.org/latest/pmd_userdocs_cpd.html" target="_blank" rel="noreferrer">CPD ↗</a><a href="https://docs.pmd-code.org/latest/pmd_languages_java.html" target="_blank" rel="noreferrer">Java 지원 ↗</a><a href="https://docs.pmd-code.org/latest/pmd_languages_xml.html" target="_blank" rel="noreferrer">XML 지원 ↗</a></p></section><div class="cap">02 &nbsp; / &nbsp; 같은 실수가 반복될 때 추가하는 규칙</div><section id="t4" class="chapter"><div class="head"><span class="num">04</span><div><h2>Custom Android Lint</h2><div class="sub">Google 공식 샘플 · ★ 1.0k · 기존 Android Lint를 확장</div></div></div><p>Android 리소스, XML 속성, 호출 대상의 실제 타입을 알아야 정확한 규칙에 적합합니다. 기존 IDE와 Gradle 검사에 함께 표시되는 것이 장점입니다. 검사기 코드는 별도 JVM 모듈에서 관리합니다.</p>
+<h3>예시 · 점검표의 마지막 열 너비 불일치</h3>
+<ol><li>여러 화면이 같은 폭을 써야 하는지 먼저 확인합니다. 공통 열의 폭을 <code>@dimen/inspection_issue_width</code> 한 곳에 두거나 공통 행 레이아웃을 사용합니다.</li>
+<li>새 화면에서 같은 실수가 반복되면 <code>XmlScanner</code>로 대상 레이아웃과 열 ID를 한정합니다. 해당 열의 <code>android:layout_width</code>에 <code>88dp</code> 같은 리터럴을 직접 쓴 경우만 보고합니다. 다른 열이나 별도 규격 화면은 제외합니다.</li>
+<li>실패 메시지에 “이 열은 헤더와 폭이 같아야 합니다. <code>@dimen/inspection_issue_width</code>를 사용하세요.”라고 적습니다. 직접 지정, 공통 리소스 참조, 무관한 셀의 세 가지 테스트를 둡니다.</li></ol><figure><figcaption><span>별도 규칙 모듈이 있을 때 · Groovy 연결부 예시</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="별도 규칙 모듈이 있을 때 · Groovy 연결부 예시"><code data-lang="groovy">// settings.gradle
+include &#x27;:quality-lint&#x27;
+
+// quality-lint/build.gradle · JVM 라이브러리 모듈
+plugins { id &#x27;java-library&#x27; }
+dependencies {
+    compileOnly &#x27;com.android.tools.lint:lint-api:30.4.2&#x27;
+    testImplementation &#x27;com.android.tools.lint:lint-tests:30.4.2&#x27;
+}
+
+// app/build.gradle
+dependencies {
+    lintChecks project(&#x27;:quality-lint&#x27;)
+}</code></pre></figure><p class="small">위 코드는 파일 세 곳에 나누어 넣는 예시입니다. 위 설정 외에 실제 <code>Detector</code>, <code>IssueRegistry</code>, 서비스 등록 파일과 테스트를 작성해야 합니다. Google 샘플의 버전 대응식에 따라 AGP 7.4.2의 Lint 라이브러리 예시는 30.4.2입니다. 사내 Google Maven 미러의 제공 여부를 확인하고 AGP 변경 시 규칙을 재검증하세요. Java 코드의 메서드 호출은 <code>SourceCodeScanner</code>가 담당합니다.</p>
+<div class="tip"><strong>공개 구현</strong> AndroidX의 <code>BanThreadSleep</code>은 이름이 같은 임의의 함수가 걸리지 않도록 호출 대상이 실제로 <code>java.lang.Thread</code>인지 확인합니다. Slack도 자체 Android·Kotlin 검사 모음을 공개하고 있습니다.</div><p class="links"><b>근거</b><a href="https://github.com/googlesamples/android-custom-lint-rules" target="_blank" rel="noreferrer">Google 샘플 ↗</a><a href="https://googlesamples.github.io/android-custom-lint-rules/api-guide.html" target="_blank" rel="noreferrer">Lint API ↗</a><a href="https://github.com/androidx/androidx/blob/androidx-main/docs/lint_guide.md" target="_blank" rel="noreferrer">AndroidX 가이드 ↗</a><a href="https://android.googlesource.com/platform/frameworks/support/+/dd97834aa54671ee1f56d65fa46668b4ffeb57e8/lint-checks/src/main/java/androidx/build/lint/BanThreadSleep.kt" target="_blank" rel="noreferrer">AndroidX 구현 ↗</a><a href="https://github.com/slackhq/slack-lints" target="_blank" rel="noreferrer">Slack 구현 ↗</a></p></section><section id="t5" class="chapter"><div class="head"><span class="num">05</span><div><h2>Semgrep Community Edition</h2><div class="sub">Semgrep · ★ 18.4k · Java 소스에서 팀의 금지 패턴을 빠르게 확인</div></div></div><p>자체 Gradle 모듈을 만들기 전에 Java 호출 규칙의 효과를 확인할 때 적합합니다. 아래 예시는 화면 패키지에서 응답을 기다리려고 <code>Thread.sleep(...)</code>을 넣는 실수를 잡습니다. 호출 위치만 보고 실제 실행 스레드까지 판단할 수는 없습니다.</p><figure><figcaption><span>quality/semgrep/no-ui-sleep.yml · 직접 작성한 로컬 규칙</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="quality/semgrep/no-ui-sleep.yml · 직접 작성한 로컬 규칙"><code data-lang="yaml">rules:
+  - id: no-ui-sleep
+    languages: [java]
+    severity: ERROR
+    message: &quot;고정 시간 대기 대신 완료 콜백에서 화면 상태를 갱신하세요.&quot;
+    pattern: Thread.sleep(...)</code></pre></figure><figure><figcaption><span>대상 폴더는 실제 UI 경로로 교체 · 초기에는 결과만 검토</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="대상 폴더는 실제 UI 경로로 교체 · 초기에는 결과만 검토"><code data-lang="bash">semgrep scan --oss-only --config quality/semgrep/no-ui-sleep.yml \
+  --metrics=off --disable-version-check app/src/main/java/com/example/inspection/ui</code></pre></figure><figure><figcaption><span>quality/semgrep/no-ui-sleep.java · 규칙 테스트 파일</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="quality/semgrep/no-ui-sleep.java · 규칙 테스트 파일"><code data-lang="java">class ScreenExample {
+    void show(Runnable onReady) throws InterruptedException {
+        // ruleid: no-ui-sleep
+        Thread.sleep(500);
+        // ok: no-ui-sleep
+        onReady.run();
+    }
+}</code></pre></figure><p>위반과 정상 예시를 규칙과 같은 폴더에 저장하고 <code>semgrep --test quality/semgrep/</code>으로 규칙을 테스트합니다.</p>
+<p class="small">기존 위반을 정리한 범위에서만 스캔 명령에 <code>--error</code>를 추가합니다. 탐지된 모든 건에서 종료 코드가 1이 됩니다. 예시는 외부 규칙을 가져오지 않습니다. 엔진과 외부 규칙의 라이선스 조건은 구분됩니다. 사내 사용 시 로컬 파일과 승인된 버전을 고정하세요.</p>
+<div class="tip"><strong>4위와 5위 선택 기준</strong> Java 소스에서 한 호출을 찾는다면 Semgrep으로 시작합니다. XML 리소스 해석이나 IDE 안내가 중요하면 Android Lint를 확장합니다. 같은 조건은 한 도구에서 관리합니다.</div><p class="links"><b>근거</b><a href="https://github.com/semgrep/semgrep" target="_blank" rel="noreferrer">Semgrep ↗</a><a href="https://docs.semgrep.dev/writing-rules/rule-syntax" target="_blank" rel="noreferrer">규칙 문법 ↗</a><a href="https://docs.semgrep.dev/writing-rules/testing-rules" target="_blank" rel="noreferrer">규칙 테스트 ↗</a><a href="https://docs.semgrep.dev/cli-reference" target="_blank" rel="noreferrer">CLI 옵션 ↗</a><a href="https://docs.semgrep.dev/metrics" target="_blank" rel="noreferrer">사용 통계 ↗</a><a href="https://docs.semgrep.dev/licensing" target="_blank" rel="noreferrer">라이선스 구분 ↗</a></p></section><div class="cap">03 &nbsp; / &nbsp; 별도 요구가 생기면 검토할 도구</div><section id="t6" class="chapter"><div class="head"><span class="num">06</span><div><h2>Checkstyle</h2><div class="sub">Checkstyle 프로젝트 · ★ 9.7k · Java 소스 규칙</div></div></div><p>명명 규칙과 import 제한을 컴파일 전에 확인하고 싶을 때 선택합니다. <code>ImportControl</code>은 패키지별로 허용 범위를 정하며 <code>IllegalImport</code>는 특정 클래스나 패키지의 import를 금지합니다. 패키지명을 전부 써서 호출한 코드까지 막으려면 ArchUnit이나 호출 검사기를 쓰세요.</p><figure><figcaption><span>quality/checkstyle.xml · 공통 로거가 있는 팀의 예시</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="quality/checkstyle.xml · 공통 로거가 있는 팀의 예시"><code data-lang="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE module PUBLIC &quot;-//Checkstyle//DTD Checkstyle Configuration 1.3//EN&quot;
+    &quot;https://checkstyle.org/dtds/configuration_1_3.dtd&quot;&gt;
+&lt;module name=&quot;Checker&quot;&gt;
+  &lt;module name=&quot;TreeWalker&quot;&gt;
+    &lt;module name=&quot;IllegalImport&quot;&gt;
+      &lt;property name=&quot;illegalClasses&quot; value=&quot;android.util.Log&quot;/&gt;
+    &lt;/module&gt;
+  &lt;/module&gt;
+&lt;/module&gt;</code></pre></figure><figure><figcaption><span>JDK 17에서 Checkstyle 12.x의 all.jar를 아래 이름으로 준비한 경우</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="JDK 17에서 Checkstyle 12.x의 all.jar를 아래 이름으로 준비한 경우"><code data-lang="bash">java -jar tools/checkstyle.jar -c quality/checkstyle.xml app/src/main/java/com/example/inspection/ui</code></pre></figure><p class="small">JDK 17에서는 11.x·12.x가 후보입니다. 현재 13.x·14.x는 JRE 21 이상이 필요합니다. 위 예시는 공통 로거 구현이 위치한 패키지를 검사 범위에서 제외한 경우를 가정합니다.</p><p class="links"><b>근거</b><a href="https://github.com/checkstyle/checkstyle" target="_blank" rel="noreferrer">Checkstyle ↗</a><a href="https://checkstyle.org/#JRE_and_JDK" target="_blank" rel="noreferrer">JRE 호환표 ↗</a><a href="https://checkstyle.org/checks/imports/importcontrol.html" target="_blank" rel="noreferrer">ImportControl ↗</a><a href="https://checkstyle.org/checks/imports/illegalimport.html" target="_blank" rel="noreferrer">IllegalImport ↗</a><a href="https://checkstyle.org/cmdline.html" target="_blank" rel="noreferrer">Checkstyle CLI ↗</a></p></section><section id="t7" class="chapter"><div class="head"><span class="num">07</span><div><h2>Spotless</h2><div class="sub">DiffPlug · ★ 5.8k · 자동 포맷 도구 / google-java-format은 Google · ★ 6.2k</div></div></div><p>에이전트가 불필요하게 파일 전체 서식을 고치거나 리뷰에 공백 지적이 잦을 때 도입합니다. Android에서는 Java 파일 경로를 명시합니다. 기존 코드 전체가 바뀌지 않도록 기준 브랜치에서 변경된 파일만 대상으로 삼을 수 있습니다.</p><figure><figcaption><span>app/build.gradle · Groovy · 공백과 파일 끝 개행만 검사</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="app/build.gradle · Groovy · 공백과 파일 끝 개행만 검사"><code data-lang="groovy">plugins {
+    id &#x27;com.diffplug.spotless&#x27; version &#x27;8.12.0&#x27;
+}
+spotless {
+    ratchetFrom &#x27;origin/development&#x27;
+    format &#x27;javaWhitespace&#x27;, {
+        target &#x27;src/**/*.java&#x27;
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}</code></pre></figure><figure><figcaption><span>개발자가 변경 범위를 검토한 뒤 로컬에서 수정 · CI는 검사만</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="개발자가 변경 범위를 검토한 뒤 로컬에서 수정 · CI는 검사만"><code data-lang="bash">./gradlew :app:spotlessApply
+./gradlew :app:spotlessCheck</code></pre></figure><p class="small">실제 PR 대상 브랜치를 기준으로 설정하고 CI에서도 그 참조를 가져와야 합니다. 변경된 파일의 전체 내용에 적용됩니다. Spotless 문서의 최소 요건은 JRE 17과 Gradle 7.3입니다. 현재 <code>google-java-format</code>의 JVM 배포본은 JDK 21 이상이 필요해 위 예시에서 제외했습니다. 사용 중인 플러그인과의 호환성은 별도로 검증하세요.</p><p class="links"><b>근거</b><a href="https://github.com/diffplug/spotless" target="_blank" rel="noreferrer">Spotless ↗</a><a href="https://github.com/diffplug/spotless/blob/main/plugin-gradle/README.md" target="_blank" rel="noreferrer">Gradle 적용 ↗</a><a href="https://plugins.gradle.org/plugin/com.diffplug.spotless/8.12.0" target="_blank" rel="noreferrer">Gradle 플러그인 ↗</a><a href="https://github.com/google/google-java-format" target="_blank" rel="noreferrer">google-java-format ↗</a></p></section><section id="t8" class="chapter"><div class="head"><span class="num">08</span><div><h2>Error Prone + Apache NullAway</h2><div class="sub">Google · ★ 7.3k / Apache NullAway (Incubating) · ★ 4.1k</div></div></div><p>Error Prone은 javac가 컴파일할 때 참조 동등성 비교 등 의심스러운 Java 코드를 검사합니다. 그 위에서 동작하는 NullAway는 <code>@Nullable</code>을 바탕으로 null 역참조 가능성을 찾습니다.</p>
+<ul><li><strong>실행 환경</strong> Error Prone 2.43 이상은 실행 JDK 21 이상을 요구합니다. Java 8 소스도 분석할 수 있습니다. 기존 JDK 17용 2.42 계열은 현재 유지보수 대상에서 벗어나 신규 도입을 미루는 편이 낫습니다.</li>
+<li><strong>Gradle과 Android</strong> Gradle 자체를 JDK 21에서 실행하는 공식 지원은 8.5부터입니다. Android 플러그인의 Java 컴파일 작업에는 Error Prone 설정을 추가로 연결해야 합니다. 프로젝트의 JDK만 일괄 변경하지 마세요.</li>
+<li><strong>Lombok</strong> NullAway 문서가 병용을 권장하지 않습니다. Lombok 1.18.34 미만에서 시험한다면 <code>lombok.addLombokGeneratedAnnotation = true</code>가 필요합니다. 이 설정만으로 호환성이 보장되지는 않습니다.</li></ul>
+<h3>빌드 환경 정비 후 시험 방법</h3>
+<p>Lombok이 없는 순수 Java 모듈에서 먼저 시도합니다. 아래는 컴파일러 플러그인을 연결한 후 쓸 수 있는 옵션입니다. NullAway 검사 범위를 작은 패키지 하나로 한정하고, 실제 오류를 재현해 본 뒤 확대합니다.</p><figure><figcaption><span>컴파일 옵션 예시 · 단독 실행 명령이 아님</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="컴파일 옵션 예시 · 단독 실행 명령이 아님"><code data-lang="flags">-Xep:ReferenceEquality:WARN
+-Xep:NullAway:WARN
+-XepOpt:NullAway:AnnotatedPackages=com.example.inspection.domain</code></pre></figure><p class="links"><b>근거</b><a href="https://github.com/google/error-prone" target="_blank" rel="noreferrer">Error Prone ↗</a><a href="https://errorprone.info/docs/installation" target="_blank" rel="noreferrer">JDK 요구사항 ↗</a><a href="https://github.com/tbroyer/gradle-errorprone-plugin" target="_blank" rel="noreferrer">Gradle 연동 ↗</a><a href="https://github.com/apache/nullaway" target="_blank" rel="noreferrer">NullAway ↗</a><a href="https://docs.gradle.org/current/userguide/compatibility.html" target="_blank" rel="noreferrer">Gradle 호환표 ↗</a><a href="https://errorprone.info/docs/flags" target="_blank" rel="noreferrer">검사 옵션 ↗</a></p></section><section id="workflow"><h2>pstack과 PR에서 같은 기준 사용하기</h2>
+<p>처음에는 기능 하나와 대표 변형 하나로 신뢰할 수 있는 검사를 만듭니다. 기존 기준선을 검토한 다음, 새 오류와 구조 위반을 발견하면 PR 병합을 차단하도록 설정합니다. 각 작업을 로컬과 CI에서 동일하게 실행합니다.</p>
+<div class="matrix">
+<div class="line"><b>첫 PR</b><p>기존 Lint 보고서를 검토하고 기준선을 관리합니다. 신규 Lint 오류는 차단하고 경고는 보고합니다.</p></div>
+<div class="line"><b>두 번째 PR</b><p>화면 한 곳의 호출 경로를 정리합니다. ArchUnit에 경계 하나를 등록하고, 같은 테스트에서 위반 시 실패와 수정 후 성공을 확인합니다.</p></div>
+<div class="line"><b>세 번째 PR</b><p>PMD와 CPD 결과에서 가장 자주 함께 수정하는 화면 한 쌍을 선정합니다. 공유해야 할 상태와 값만 공통화하고 화면 동작이 유지되는지 확인합니다.</p></div>
+<div class="line"><b>이후</b><p>반복된 리뷰 지적을 확인합니다. 검사마다 실제로 잘못된 코드 한 건과 정상 코드 한 건을 남깁니다. 기준선 확대나 검사 예외에는 사유, 기한, 검토자를 기록합니다.</p></div>
+</div>
+<h3>로컬과 CI의 최소 검사</h3><figure><figcaption><span>예시 · 두 작업이 준비된 후 동일한 변형으로 실행</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="예시 · 두 작업이 준비된 후 동일한 변형으로 실행"><code data-lang="bash">./gradlew :app:lintDomesticDebug :app:testDomesticDebugUnitTest --continue</code></pre></figure><p class="small">위 명령은 해당 변형의 Android Lint와 전체 로컬 단위 테스트를 실행합니다. ArchUnit은 <code>src/test</code>에 등록한 후 포함됩니다. PMD·CPD는 앞의 CLI 명령으로 별도 실행합니다. Gradle의 <code>--continue</code>는 독립 작업을 계속 시도하며, 실패한 빌드를 성공으로 처리하지 않습니다. CI에는 명령, 변형, 종료 코드, 테스트 수, Lint와 테스트 결과 파일을 보관합니다.</p>
+<h3>Claude Code에 바로 줄 수 있는 요청</h3>
+<p>pstack 플러그인 설치 기준입니다. 첫 요청은 읽기 전용으로 사용하고, 반복된 오류가 확인되면 다음 요청으로 한 가지 규칙만 구현합니다.</p><figure><figcaption><span>1 · 기존 구조 조사</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="1 · 기존 구조 조사"><code data-lang="prompt">/pstack:poteto-mode
+Android Java 앱의 아키텍처와 품질 검사 현황을 읽기 전용으로 조사해.
+Gradle 설정과 대표 점검 화면 하나에서 시작해. 실제 변형과 테스트 작업명을 확인해.
+UI부터 데이터 소스까지 호출 경로를 추적하고, 최근 변경에서 같은 실수가
+두 번 이상 일어난 사례를 경로와 근거로 보여줘.
+공통 구현으로 해결할 부분, ArchUnit 경계, Android Lint 후보를 구분해.
+확인한 사실과 추정을 분리하고 첫 PR에서 막을 규칙 하나만 추천해.</code></pre></figure><figure><figcaption><span>2 · 확인된 문제 하나를 실제 검사로 전환</span><button type="button">복사</button></figcaption><pre tabindex="0" aria-label="2 · 확인된 문제 하나를 실제 검사로 전환"><code data-lang="prompt">/pstack:correct
+위에서 확인한 가장 빈번한 실수 한 종류만 다뤄.
+구조나 타입으로 원인을 먼저 없애고, 남은 위반은 가장 단순한 검사로 막아.
+오류에는 수정할 파일과 대신 사용할 실제 클래스 또는 리소스를 알려줘.
+기존 위반과 신규 위반을 구분해. 기준선 확대, 전역 검사 끄기, 대량 포맷은 제외해.
+과거 실패 사례와 정상 사례에 같은 명령을 실행하고 실제 결과를 제시해.
+로컬과 CI에서 같은 명령을 사용해. 실행하지 못한 검사는 미검증으로 남겨.</code></pre></figure><div class="tip"><strong>화면 동작은 따로 검증합니다.</strong> <code>/pstack:create-verification-skill</code>은 실제 앱을 조작하고 결과를 관찰하는 절차를 만드는 데 사용합니다. 예를 들어 테스트용 설비 QR을 입력하고, 올바른 설비명이 표시되며, 점검 결과를 저장한 뒤 다시 열었을 때 값이 같은지 확인합니다. 실기기 검증 또는 테스트용 입력 사용 여부도 표시합니다.</div><p class="links"><b>근거</b><a href="https://github.com/cursor/plugins/blob/main/harness/pstack/claude-code/skills/correct/SKILL.md" target="_blank" rel="noreferrer">pstack correct ↗</a><a href="https://github.com/cursor/plugins/blob/main/harness/pstack/claude-code/docs/harness/claude-code.md" target="_blank" rel="noreferrer">Claude Code 명령 표기 ↗</a><a href="https://github.com/cursor/plugins/blob/main/harness/pstack/claude-code/skills/create-verification-skill/SKILL.md" target="_blank" rel="noreferrer">검증 스킬 ↗</a><a href="https://github.com/cursor/plugins/blob/main/harness/pstack/claude-code/docs/guide/06-verify-and-ship.md" target="_blank" rel="noreferrer">실행 검증 ↗</a><a href="https://developer.android.com/studio/test/command-line" target="_blank" rel="noreferrer">테스트 명령 ↗</a><a href="https://docs.gradle.org/current/userguide/command_line_interface.html" target="_blank" rel="noreferrer">Gradle 실행 옵션 ↗</a></p></section></main><footer><a class="toplink" href="#start">맨 위로 ↑</a><br>
+이 가이드는 공개 문서와 저장소를 조사해 작성했습니다. 실제 앱 저장소에서 빌드하거나 분석 도구를 실행한 결과는 포함하지 않습니다. 패키지 이름, 클래스명, 변형, 기준 브랜치는 예시입니다. GitHub 스타 수는 도구별 근거 링크에서 확인할 수 있습니다.</footer>
+<script>
+document.querySelectorAll('figcaption button').forEach(function(btn){
+ btn.addEventListener('click',async function(){
+  const el=btn.closest('figure').querySelector('code');
+  try {
+   await navigator.clipboard.writeText(el.textContent);
+   btn.textContent='복사됨';
+  } catch(e) {
+   const sel=window.getSelection(); const range=document.createRange();
+   range.selectNodeContents(el);sel.removeAllRanges();sel.addRange(range);
+   let ok=false;
+   try{ok=document.execCommand('copy')}catch(err){}
+   btn.textContent=ok?'복사됨':'선택됨 · 직접 복사';
+  }
+  window.setTimeout(()=>{btn.textContent='복사'},2000);
+ })
+});
+</script></body></html>
