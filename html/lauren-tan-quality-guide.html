@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Lauren Tan의 코드 품질 보증 방식 · 실무 적용 가이드</title>
+<style>:root{--bg:#f7f8f5;--paper:#fff;--ink:#132933;--body:#283e46;--muted:#506671;--mint:#abf0c6;--pine:#04614f;--line:#d9e3de;--link:#006557;--shade:#edf4f0}
+*{box-sizing:border-box}
+html{scroll-padding-top:30px;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;letter-spacing:-.02em;line-height:1.88;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,strong{color:var(--ink)}
+h1,h2,h3{margin:0;line-height:1.4;letter-spacing:-.046em}
+h1{font-size:clamp(32px,3.4vw,45px);font-weight:760;line-height:1.25}
+a{color:var(--link);text-decoration:underline;text-decoration-color:#96c3b5;text-underline-offset:.22em;text-decoration-thickness:1.2px}a:hover{color:#083d36;text-decoration-color:#0c5847}a:focus-visible,pre:focus-visible{outline:3px solid #268e80;outline-offset:4px}
+header{border-bottom:1px solid #cbdbd4;background:#fff}
+.head-inner{max-width:1320px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:16px 38px;gap:16px;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--pine);letter-spacing:.125em}
+.logo{width:24px;height:19px;display:inline-block;background:linear-gradient(to bottom,#0b6b56 0 26%,transparent 26% 37%,#39a185 37% 63%,transparent 63% 74%,#79c6ac 74%);clip-path:polygon(0 0,100% 0,58% 100%,42% 100%)}
+.layout{display:grid;grid-template-columns:206px minmax(0,1fr);gap:42px;max-width:1320px;margin:auto;padding:36px 38px 66px}
+aside{align-self:start;position:sticky;top:30px;max-height:calc(100vh - 54px);overflow:auto;scrollbar-width:thin}
+aside .minor{padding:6px 0 14px;font-size:12px;color:#5d746c;font-weight:700;letter-spacing:.04em}
+nav a{display:flex;align-items:baseline;gap:13px;padding:10px 0;color:#314c51;font-weight:600;text-decoration:none;font-size:14px;line-height:1.55}
+nav a span,.secno,.eyebrow,.chip,.code-label{font:600 12px/1.5 Consolas,"SFMono-Regular",monospace;letter-spacing:.07em}
+nav a span{color:#277c66}
+nav a:hover{color:#006049;background:#e8f3ed}
+aside .aux{border-top:1px solid var(--line);padding-top:18px;margin-top:17px;font-size:13px}
+.aux a{display:block;text-decoration:none;margin:0 0 9px;color:#45675f}.aux a:hover{text-decoration:underline}
+main{min-width:0;max-width:100%}
+.cover{position:relative;padding:34px 42px 35px;overflow:hidden;border-radius:16px;background:#103a38;color:#d2e7de;border:1px solid #173e39}
+.cover h1{color:#f8fffb;margin-top:18px;margin-bottom:19px}
+.cover .eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.11em}
+.cover .stack{font-size:14px;color:#b9d7cb;letter-spacing:0;line-height:1.6}
+.cover blockquote{margin:25px 0 0;padding:23px 0 0;border-top:1px solid #39635c;line-height:1.8;font-size:16px;max-width:850px}
+.cover blockquote p{margin:0}.cover blockquote strong{color:var(--mint);display:inline;font-size:19px;letter-spacing:-.025em}.cover blockquote br{display:block;content:"";margin:.35em 0 0}
+.intro{color:#46615c;font-size:14px;padding:17px 5px 0;margin:0 auto 26px;line-height:1.8}
+section{padding:35px 40px 38px;border:1px solid var(--line);background:var(--paper);border-radius:14px;margin-bottom:23px;min-width:0}
+section:target{border-color:#91bfaf}
+h2{font-size:clamp(23px,2.2vw,29px);display:flex;align-items:baseline;gap:13px;line-height:1.42;padding-bottom:18px;margin-bottom:21px;border-bottom:1px solid var(--line)}
+.secno{font-size:15px;color:var(--pine);letter-spacing:.02em}
+h3{font-size:20.5px;margin:30px 0 10px}
+p{margin:10px 0 17px}
+section>:last-child{margin-bottom:0}
+ol,ul{padding-left:1.4em;margin:12px 0 17px}
+li{margin:0 0 10px;padding-left:.13em}li::marker{font-weight:700;color:var(--pine)}
+.steps{display:grid;border-top:1px solid #c9dbd1;margin:23px 0 27px}
+.tier{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:12px 0;gap:22px;border-bottom:1px solid #dce8e3}
+.tier strong{justify-self:center;display:flex;gap:9px;align-items:center;font-size:15px;text-align:center;justify-content:center;background:var(--tone);color:var(--label,#fff);width:var(--w);padding:10px 7px;min-height:46px;border-radius:5px;line-height:1.5}
+.tier small{font:600 12px Consolas,monospace;opacity:.9}
+.tier div{font-size:14.5px;line-height:1.73;padding-right:4px}
+table{border-spacing:0;border-collapse:separate;border:1px solid #d1dfd7;border-radius:10px;overflow:hidden;margin:17px 0 22px;width:100%;font-size:14.6px;line-height:1.75;table-layout:fixed}
+th,td{padding:14px 15px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{color:#285548;background:#eaf3ee;line-height:1.55;font-size:13.5px}
+td{border-top:1px solid #dfebe4}
+tr:nth-child(even) td{background:#fcfdfc}
+td:first-child{font-weight:650;color:#163c37}
+.cols2 th:first-child{width:25%}.cols3 th:first-child{width:21%}.cols4 th:first-child{width:20%}.cols4 th:nth-child(2){width:23%}.cols4 th:nth-child(3){width:28%}
+td strong{display:block;line-height:1.3;margin:4px 0;font-size:16px;letter-spacing:-.036em;color:#003f34}td a{font-weight:500}
+.code-box{color:#e4f6ee;background:#132c35;margin:18px 0 20px;border:1px solid #153842;border-radius:10px;overflow:hidden}
+.code-label{color:#aed8cb;display:flex;justify-content:space-between;background:#183841;padding:8px 18px;align-items:center}
+.code-label span{font:500 12px/1.6 "Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:.025em;color:#a8c9c0}
+code{font:500 .91em/1.7 ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:-.025em;color:#075549;background:#e8f4ee;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+pre{margin:0;padding:15px 18px 18px;display:block;max-width:100%;min-width:0;white-space:pre;word-break:normal;overflow-wrap:normal;overflow-x:scroll;scrollbar-color:#77a296 #132c35;tab-size:4;font-size:14px;line-height:1.74;scrollbar-width:auto}
+pre code{font-size:inherit;white-space:pre;overflow-wrap:normal;word-break:normal;padding:0;background:transparent;color:#effdf7;letter-spacing:0}
+pre::-webkit-scrollbar{height:10px}pre::-webkit-scrollbar-thumb{border-radius:8px;background:#659185}pre::-webkit-scrollbar-track{background:#1a3c43}
+.end{padding:17px 21px;background:#eaf5ed;border-left:4px solid #179173;border-radius:0 9px 9px 0;color:#174437;margin:26px auto 0}
+footer{display:flex;justify-content:space-between;font-size:13px;gap:16px;padding:10px 4px;color:var(--muted)}
+@media(max-width:1150px){
+.layout{gap:25px;padding:28px 25px;grid-template-columns:176px minmax(0,1fr)}
+.head-inner{padding-inline:25px}section,.cover{padding:27px}th,td{padding:12px}.tier{grid-template-columns:43% 1fr;gap:16px}.tier strong{font-size:14px}
+}
+@media(max-width:990px){
+.layout{display:flex;flex-direction:column;gap:20px;padding:19px 24px 50px}
+aside{position:static;align-self:stretch;max-height:none;overflow:visible}
+aside .minor,aside .aux{display:none}nav{display:flex;flex-wrap:wrap;gap:7px 16px}nav a{gap:6px;padding:2px;font-size:13px}
+}
+@media(max-width:740px){
+.head-inner{padding:12px 17px;font-size:11px}.brand{gap:7px;letter-spacing:.055em}.logo{width:18px;height:15px}
+.layout{padding:12px 12px 32px;gap:13px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;padding:0 4px}nav a{font-size:13px;gap:9px}
+body{font-size:15.5px;line-height:1.82}
+.cover,section{padding:22px 19px;border-radius:13px}
+.cover h1{font-size:30px;margin:13px 0 15px;line-height:1.34;text-wrap:balance}
+.cover .stack{font-size:12.5px}.cover .eyebrow{font-size:11px}
+.cover blockquote{padding-top:16px;margin-top:16px;font-size:15px;line-height:1.78}.cover blockquote strong{font-size:17px}
+.intro{font-size:13px;margin-bottom:19px}
+section{margin-bottom:16px}
+h2{gap:9px;padding-bottom:14px;margin-bottom:17px;font-size:22px}
+h3{font-size:18px;margin:26px 0 10px}
+.tier{display:block;padding:14px 0}.tier strong{margin:0 auto;min-width:145px;padding:8px;width:var(--w);min-height:36px}.tier div{margin:9px 0 0}
+table,tbody,tr,td{display:block;max-width:100%;width:100%}thead{position:absolute;clip:rect(0,0,0,0);overflow:hidden;width:1px;height:1px}
+table{margin:16px 0 20px;border:none;border-radius:0;font-size:14px}
+tr{border:1px solid #d3e2dc;border-radius:9px;overflow:hidden}tr+tr{margin-top:13px}
+td, tr:nth-child(even) td{background:#fff;border:0;padding:11px 13px 4px}
+td:first-child,tr:nth-child(even) td:first-child{background:#eaf3ee;padding:11px 13px;font-size:15px}
+td:last-child{padding-bottom:14px}
+td:not(:first-child)::before{content:attr(data-label);display:block;font-weight:700;font-size:12px;color:#42665a;line-height:1.4;margin-bottom:3px;letter-spacing:-.015em}
+td:first-child strong{display:inline}pre{font-size:13px;padding:13px} .code-label{padding:8px 13px}
+}
+@media print{
+@page{size:A4;margin:14mm}*{print-color-adjust:exact}body{font-size:10pt;background:#fff;line-height:1.65}
+.layout{display:block;padding:0}aside,header,footer,.code-label span{display:none}section{padding:0;margin:24px 0;border:none}
+h1{font-size:25pt}h2{font-size:17pt}h3{font-size:13pt}h2,h3{break-after:avoid}
+tr,.cover,.code-box,.steps,blockquote{break-inside:avoid}table,th,td,.tier div{font-size:9pt}td,th{padding:7px}
+pre{font-size:8pt;overflow-x:auto}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+</style></head>
+<body id="top"><header><div class="head-inner"><div class="brand"><i class="logo" aria-hidden="true"></i>CODE QUALITY</div><div>팀 실무 가이드</div></div></header>
+<div class="layout"><aside><div class="minor">목차</div><nav aria-label="문서 목차"><a href="#s01"><span>01</span>Tan의 우선순위</a><a href="#s02"><span>02</span>첫 번째 규칙</a><a href="#s03"><span>03</span>도구별 비교</a><a href="#s04"><span>04</span>단계별 도입</a><a href="#s05"><span>05</span>실행 예시</a><a href="#s06"><span>06</span>PR 병합 근거</a><a href="#s07"><span>07</span>사내 도입 조건</a></nav>
+<div class="aux"><b>예시 바로가기</b>
+<a href="#results">예제 검증 결과</a><a href="#pmd">PMD와 CPD</a><a href="#arch">ArchUnit</a><a href="#vue">Vue 2 린트</a><a href="#android">Android Lint</a><a href="#secrets">Gitleaks CLI</a><a href="#template">PR 검토 양식</a></div></aside>
+<main><div class="cover"><div class="eyebrow">Engineering guide   /   2026. 12. 15.</div><h1 id="lauren-tan의-코드-품질-보증-방식">Lauren Tan의 코드 품질 보증 방식</h1>
+<div class="stack">Spring Boot · MyBatis · Vue 2 · Android Java · Jenkins</div><blockquote>
+<p><strong>한 번 지적했던 실수를 다음 PR에서는 누가 발견할까?</strong><br>
+팀이 반복해서 설명하던 규칙 한 가지를 코드에 반영한다. 과거에 문제가 됐던 변경을 다시 넣어 검사가 실제로 실패하는지 확인한다. 사람이 검토할 때는 업무 요구와 실행 결과에 집중한다.</p>
+</blockquote>
+</div><p class="intro">이 문서는 공개 발표와 pstack 원문에서 확인한 내용, 그리고 5명 안팎의 유지보수 팀에 권하는 도입안을 구분한다. 도구와 예시는 사내망에서 개발자 PC와 Jenkins가 검사를 실행하고 분석기를 제품에 포함하지 않는 환경을 가정한다. 사내에 설치된 버전이나 승인 현황은 확인하지 않았다.</p>
+<section id="s01"><h2><span class="secno">01</span>Tan은 무엇을 자동화했나</h2>
+<p><a href="https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">2026년 11월 AI Engineer 발표</a>에서 Tan은 검토에 드는 노력을 어디에 쓸지 역피라미드로 설명했다. 맨 위의 코드 설계에 가장 많이 투자하고, 아래로 갈수록 사람이 직접 판단해야 하는 문제를 남긴다.</p>
+<div class="steps" aria-label="투자 우선순위가 높은 순서로 배치한 다섯 가지 수단"><div class="tier"><strong style="--w:100%;--tone:#064b43;--label:#fff"><small>01</small>코드 구조와 API</strong><div>올바른 사용법을 기본으로 만든다. 같은 일을 처리하는 진입점이 여러 개라면 먼저 정리한다.</div></div><div class="tier"><strong style="--w:89%;--tone:#0c6859;--label:#fff"><small>02</small>정적 분석과 타입 검사</strong><div>실행 전에 금지된 의존 관계나 잘못된 호출을 찾고 수정 방법을 알려준다.</div></div><div class="tier"><strong style="--w:78%;--tone:#15806b;--label:#fff"><small>03</small>실행 검증과 형식 검증</strong><div>중요한 행동은 실행해 확인한다. 동시성처럼 경우의 수가 많은 일부 문제는 모델을 만들고 그 안에서 규칙을 확인한다.</div></div><div class="tier"><strong style="--w:67%;--tone:#c0e9d8;--label:#134837"><small>04</small>문서와 AI 지침</strong><div>자동으로 판정하기 어려운 업무 배경과 예외의 이유를 짧게 남긴다.</div></div><div class="tier"><strong style="--w:56%;--tone:#e1f3e8;--label:#134837"><small>05</small>사람 리뷰</strong><div>의도와 결과가 일치하는지 판단한다. 실패의 영향이 큰 변경은 코드와 실행 근거를 함께 읽는다.</div></div></div><h3 id="실제-사례-세-가지">실제 사례 세 가지</h3>
+<ul>
+<li><strong>잘못된 의존 관계를 줄였다.</strong> Electron의 화면 코드와 메인 프로세스 코드를 서로 다른 디렉터리에 뒀다. 공통 타입은 별도 위치에 놓고, 의존성 분석기와 린트로 두 디렉터리 사이의 직접 참조를 금지했다. <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=388s" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">발표 6분 28초</a></li>
+<li><strong>검토 의견을 다시 실행할 수 있게 만들었다.</strong> 임시방편이 기존 코드에 남으면 다음 에이전트가 모범 사례로 오해할 수 있다. 팀은 문제가 된 API를 바꾸거나 구체적인 수정 방법을 담은 린트 규칙을 추가했다. <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=568s" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">발표 9분 28초</a></li>
+<li><strong>행동을 증거로 남겼다.</strong> 사용자가 기능에 도달하는 경로를 정리한 기능 지도와 실행 도구로 앱을 조작했다. 결과는 화면·영상 등으로 검토했다. 여러 기기의 알림 처리는 TLA+ 모델로, 특정 화면 렌더링 알고리즘의 성질은 Lean으로 검토했다. <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=580s" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">발표 9분 40초</a></li>
+</ul>
+<p>Tan이 발표한 월 약 1만 1천 건의 팀 PR과 약 0.5%의 되돌림 비율은 해당 팀의 자체 보고다. 별도 PR로 고친 오류는 되돌림 통계에서 빠진다. 우리 팀에서는 배포 후 버그와 긴급 수정, 같은 문제의 반복 여부도 함께 본다. <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=812s" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">발표 13분 32초</a></p>
+<h3 id="pstack의-교정-절차">pstack의 교정 절차</h3>
+<p><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">공개된 <code>/correct</code> 원문</a>은 최근 커밋·되돌림·리뷰에서 두 번 이상 나타난 문제를 묶는다. 먼저 설계를 바꿔 없앨 수 있는지 확인한다. 어렵다면 타입, 수정 방향을 알려 주는 린트, 행동 테스트 순으로 검토하고 판단이 필요한 부분만 지침에 남긴다.</p>
+<p><strong>도입할 때 가장 유용한 두 원칙</strong>은 과거 실수가 새 검사에서 실패하는 모습을 보여 주는 것과, 개발자 PC 및 CI에서 같은 검사를 실행하는 것이다. 이미 위반이 많은 규칙은 새로 생긴 위반부터 막는다. 실제 비밀값 노출처럼 한 번으로도 피해가 큰 문제는 즉시 대응한다.</p>
+</section><section id="s02"><h2><span class="secno">02</span>첫 번째 규칙을 고르는 법</h2>
+<p>최근 리뷰에서 “Controller에서 Mapper를 바로 호출하면 공통 권한 검사가 빠질 수 있어요”라는 지적이 반복됐다고 가정하자. 팀이 서비스 계층에 권한 검사를 모으기로 합의한 경우의 예다.</p>
+<table class="cols3">
+<thead>
+<tr class="header">
+<th>조치</th>
+<th>구체적인 적용</th>
+<th>확인되는 사실</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="조치">구조 개선</td>
+<td data-label="구체적인 적용">저장 로직과 권한 판단을 <code>InspectionService.save</code>에 모은다. 가능하면 웹 모듈에서 DB 구현 모듈을 참조할 수 없게 한다.</td>
+<td data-label="확인되는 사실">호출자가 선택해야 하는 경로가 줄어든다.</td>
+</tr>
+<tr class="even">
+<td data-label="조치">정적 분석</td>
+<td data-label="구체적인 적용">ArchUnit으로 <code>controller</code> 패키지에서 <code>mapper</code> 패키지로의 직접 의존을 금지한다.</td>
+<td data-label="확인되는 사실">컴파일된 코드에서 지정한 패키지 간 의존을 발견한다.</td>
+</tr>
+<tr class="odd">
+<td data-label="조치">행동 검증</td>
+<td data-label="구체적인 적용">테스트 계정으로 허용·거절 요청을 각각 보내고, 거절 시 응답과 저장 전후 데이터를 확인한다.</td>
+<td data-label="확인되는 사실">서비스에 권한 검사 자체가 빠져 있어도 테스트에서 잡을 수 있다.</td>
+</tr>
+<tr class="even">
+<td data-label="조치">사람 리뷰</td>
+<td data-label="구체적인 적용">어떤 사용자가 어느 사업장의 데이터를 변경할 수 있는지 담당자가 요구사항과 대조한다.</td>
+<td data-label="확인되는 사실">테스트의 기대값이 업무 정책과 맞는지 판단한다.</td>
+</tr>
+</tbody>
+</table>
+<p>예를 들어 Controller가 규칙을 지켜 Service를 호출해도 Service 내부의 권한 검사가 빠질 수 있다. 따라서 <strong>구조 검사 통과와 권한 동작 확인은 서로 다른 증거</strong>다. 이 경우 첫 PR에는 둘을 한 쌍으로 둔다.</p>
+</section><section id="s03"><h2><span class="secno">03</span>도구별 개발자와 채택 근거</h2>
+<p>아래 도구는 Tan이 공개한 원칙을 이 팀의 기술 환경에 적용하기 위해 선정했다. 발표에서 확인한 Tan 팀의 사례는 1장에 따로 정리했다. 실제 프로젝트 채택, 배포판 통합, 다운로드·설치 지표를 우선했다. npm 다운로드에는 CI의 반복 설치가 포함된다. Jenkins 비율은 해당 플러그인 통계에 잡힌 컨트롤러 기준이고, 공개 Maven 의존 수는 게시된 산출물 수다. 세 지표는 회사 수나 탐지 정확도를 뜻하지 않는다.</p>
+<h3 id="먼저-적용할-정적-분석-도구">먼저 적용할 정적 분석 도구</h3>
+<table class="cols4">
+<thead>
+<tr class="header">
+<th>도구와 용도</th>
+<th>개발 주체와 라이선스</th>
+<th>보급 근거</th>
+<th>첫 적용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="도구와 용도"><strong>PMD + CPD</strong> Java 소스와 중복</td>
+<td data-label="개발 주체와 라이선스"><a href="https://pmd.github.io/pmd/pmd_projectdocs_credits.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Tom Copeland, David Dixon-Peugh, David Craine 등</a>이 시작한 PMD 프로젝트. <a href="https://pmd.github.io/pmd/license.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">BSD 계열 자체 조건, 일부 Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engines.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Salesforce Code Analyzer</a>에 두 엔진 기본 포함. <a href="https://maven.apache.org/plugins/maven-pmd-plugin/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Maven</a>과 <a href="https://docs.gradle.org/current/userguide/pmd_plugin.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Gradle</a>에서 PMD 지원</td>
+<td data-label="첫 적용">빈 <code>catch</code>를 조사한다. CPD는 복사된 코드 후보를 보고서로만 받는다.</td>
+</tr>
+<tr class="even">
+<td data-label="도구와 용도"><strong>ESLint + eslint-plugin-vue</strong> JS와 Vue 화면</td>
+<td data-label="개발 주체와 라이선스"><a href="https://eslint.org/docs/latest/about" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Nicholas C. Zakas</a>가 ESLint 창시. <a href="https://github.com/vuejs/docs/blob/main/src/guide/scaling-up/tooling.md" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Vue 팀</a>이 플러그인 관리. <a href="https://github.com/eslint/eslint/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">본체 MIT</a> · <a href="https://github.com/vuejs/eslint-plugin-vue" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">플러그인 MIT</a></td>
+<td data-label="보급 근거">ESLint 팀은 <a href="https://eslint.org/blog/2026/12/fundraising-for-eslint-roadmap/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GitHub 저장소 2,700만 개 이상</a>에서 쓴다고 발표. <a href="https://www.npmjs.com/package/eslint-plugin-vue" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Vue 플러그인</a>은 조사 시점 주간 약 960만 다운로드</td>
+<td data-label="첫 적용">자식 화면이 부모의 <code>props</code>를 직접 바꾸는 코드 탐지. 기존 Vue 2 설정과 분석용 Node 버전을 먼저 확인한다.</td>
+</tr>
+<tr class="odd">
+<td data-label="도구와 용도"><strong>Android Lint</strong> 앱 호환성</td>
+<td data-label="개발 주체와 라이선스"><a href="https://android.googlesource.com/platform/tools/base/+/studio-master-dev/lint/cli/src/main/java/com/android/tools/lint/Main.java" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Google Android 도구 팀과 AOSP</a>. <a href="https://mvnrepository.com/artifact/com.android.tools.lint/lint" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Lint 모듈 Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://developer.android.com/studio/write/lint?hl=ko" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Android Studio·Gradle 공식 도구</a>. <a href="https://android.googlesource.com/platform/frameworks/support/+/androidx-paging-release/docs/api_guidelines/checks.md" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">AndroidX</a>는 라이브러리 전체에 검사 적용</td>
+<td data-label="첫 적용"><a href="https://googlesamples.github.io/android-custom-lint-rules/checks/NewApi.md.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">NewApi</a>로 구형 OS에서 쓸 수 없는 API 호출을 찾고 <a href="https://googlesamples.github.io/android-custom-lint-rules/checks/MissingPermission.md.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">MissingPermission</a> 결과도 검토한다.</td>
+</tr>
+<tr class="even">
+<td data-label="도구와 용도"><strong>ArchUnit</strong> Java 패키지와 모듈 관계</td>
+<td data-label="개발 주체와 라이선스"><a href="https://www.archunit.org/about" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Peter Gafert</a>가 시작한 <a href="https://github.com/TNG/ArchUnit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">TNG 프로젝트</a>. <a href="https://github.com/TNG/ArchUnit/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://spring.io/blog/2024/11/24/bootiful-34-modulith/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Spring Modulith</a>가 아키텍처 검사에 채택. <a href="https://mvnrepository.com/artifact/com.tngtech.archunit/archunit/versions" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">MvnRepository</a>에 공개 의존 산출물 200개 이상</td>
+<td data-label="첫 적용">Service를 건너뛰는 Controller 의존을 금지한다. 기존 위반은 <code>FreezingArchRule</code>로 관리할 수 있다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="필요가-생길-때-추가할-도구">필요가 생길 때 추가할 도구</h3>
+<table class="cols4">
+<thead>
+<tr class="header">
+<th>도구와 용도</th>
+<th>개발 주체와 라이선스</th>
+<th>보급 근거</th>
+<th>추가하는 시점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="도구와 용도"><strong>dependency-cruiser</strong> JS 모듈 관계</td>
+<td data-label="개발 주체와 라이선스"><a href="https://github.com/sverweij/dependency-cruiser/blob/main/package.json" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Sander Verweij · MIT</a></td>
+<td data-label="보급 근거"><a href="https://www.npmjs.com/package/dependency-cruiser?activeTab=explore" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">npm 주간 약 1,150만 다운로드</a></td>
+<td data-label="추가하는 시점">포털 통합 중 순환 참조나 서로 다른 메뉴의 내부 경로 참조가 늘 때. <a href="https://github.com/sverweij/dependency-cruiser/blob/main/doc/faq.md" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Vue 2는 vue-template-compiler가 필요</a>하다.</td>
+</tr>
+<tr class="even">
+<td data-label="도구와 용도"><strong>Error Prone</strong> Java 컴파일 검사</td>
+<td data-label="개발 주체와 라이선스"><a href="https://github.com/google/error-prone" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Google · Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://research.google/blog/safely-repairing-broken-builds-with-ml/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Google Research</a>에 따르면 사내 모든 빌드에서 선별한 규칙 실행</td>
+<td data-label="추가하는 시점">컴파일 환경을 개선할 때. <a href="https://errorprone.info/docs/installation" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">현재판 실행은 JDK 21 이상</a>이며 Java 8 대상 컴파일도 가능하다. 기존 JDK 8·17 빌드에 바로 넣기에는 부담이 있다.</td>
+</tr>
+<tr class="odd">
+<td data-label="도구와 용도"><strong>Gitleaks CLI</strong> 저장소 비밀값 검사</td>
+<td data-label="개발 주체와 라이선스"><a href="https://github.com/gitleaks/gitleaks/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Zachary Rice · MIT</a></td>
+<td data-label="보급 근거"><a href="https://docs.gitlab.com/user/application_security/secret_detection/detected_secrets/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GitLab의 Gitleaks 기반 분석기</a>와 <a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">공식 저장소</a> 약 3.18만 스타</td>
+<td data-label="추가하는 시점">여러 저장소에서 키·토큰 커밋을 점검할 때. 개발자가 신규 기능 개발을 마치고 앞으로 보안 패치만 제공한다고 밝혔다.</td>
+</tr>
+<tr class="even">
+<td data-label="도구와 용도"><strong>OWASP Dependency-Check</strong> 외부 라이브러리의 알려진 취약점</td>
+<td data-label="개발 주체와 라이선스"><a href="https://owasp.org/projects/dependency-check" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Jeremy Long과 OWASP · Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://plugins.jenkins.io/dependency-check-jenkins-plugin/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Jenkins 연동 플러그인</a> 설치율 3.55%</td>
+<td data-label="추가하는 시점">취약점 DB를 내부에 최신 상태로 유지하고 외부 통신을 통제할 수 있을 때. 결과는 실제로 사용하는 라이브러리와 버전을 대조한다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="검사-결과-수집과-실제-동작-확인">검사 결과 수집과 실제 동작 확인</h3>
+<table class="cols4">
+<thead>
+<tr class="header">
+<th>보조 도구</th>
+<th>개발 주체와 라이선스</th>
+<th>보급 근거</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="보조 도구"><strong>Jenkins Warnings NG</strong></td>
+<td data-label="개발 주체와 라이선스"><a href="https://plugins.jenkins.io/warnings-ng/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Jenkins 커뮤니티, 관리자 Ulli Hafner · MIT</a></td>
+<td data-label="보급 근거">같은 공식 페이지 기준 Jenkins 컨트롤러의 7.74%에 설치</td>
+<td data-label="역할">여러 분석기의 보고서를 읽고 이전 결과와 대조한다. <a href="https://www.jenkins.io/doc/pipeline/steps/warnings-ng/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">새 경고·기존 경고·해결 항목을 구분</a>한다.</td>
+</tr>
+<tr class="even">
+<td data-label="보조 도구"><strong>Playwright Test</strong></td>
+<td data-label="개발 주체와 라이선스"><a href="https://github.com/microsoft/playwright/blob/main/package.json" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Microsoft · Apache-2.0</a></td>
+<td data-label="보급 근거"><a href="https://www.npmjs.com/package/%40playwright/test?activeTab=versions" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">@playwright/test의 npm 주간 다운로드</a> 1억 회 이상</td>
+<td data-label="역할">브라우저로 저장·새로고침·재조회를 실행한다. <a href="https://playwright.dev/docs/trace-viewer" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">실행 기록</a>은 실패 원인을 보여 준다. Android 네이티브 화면 검증은 별도로 한다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="사내에서-lgpl-도구를-허용할-경우의-후보">사내에서 LGPL 도구를 허용할 경우의 후보</h3>
+<p><a href="https://github.com/spotbugs/spotbugs/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">LGPL 2.1 원문</a>은 도구 실행 자체를 제한하지 않는다. 여기서는 독립 분석 프로세스로만 사용한다. 분석기를 제품에 연결하거나 수정해서 외부에 배포한다면 별도 검토가 필요하다. 조직이 허용적 라이선스만 받는다면 이 두 항목은 생략해도 된다.</p>
+<ul>
+<li><strong>SpotBugs</strong>는 <a href="https://spotbugs.github.io/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">FindBugs를 계승한 커뮤니티</a>의 Java 바이트코드 분석기다. <a href="https://github.com/spotbugs/spotbugs" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">LGPL-2.1</a>이며 <a href="https://www.jenkins.io/doc/developer/tutorial-improve/add-more-spotbugs-checks/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Jenkins 플러그인 공통 빌드</a>에 검사가 들어 있다. 실제 컴파일된 클래스에서 null 처리 같은 오류 패턴을 찾는다. <a href="https://spotbugs.readthedocs.io/en/stable/introduction.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">현재 실행 환경은 Java 11 이상</a>이다. 기존 Java 8 산출물은 시범 분석으로 지원 범위와 의존 클래스 누락 여부를 확인한다.</li>
+<li><strong>Checkstyle</strong>은 <a href="https://checkstyle.org/team.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Oliver Burn</a>이 시작한 Java 코딩 규칙 검사기다. <a href="https://checkstyle.org/licenses.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">LGPL-2.1-or-later</a>이며 <a href="https://github.com/apache/kafka/blob/trunk/README.md" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Apache Kafka</a>가 코드 스타일 검사에 사용한다. 팀 내 명명이나 import 관련 지적이 잦을 때 유용하다. 도입 초기에 서식 차이로 오래된 코드를 모두 고치는 작업은 피한다.</li>
+</ul>
+</section><section id="s04"><h2><span class="secno">04</span>팀에서 도입할 순서</h2>
+<p>한 번에 저장소 하나, 문제 하나를 고른다. 예를 들어 첫 대상이 백엔드라면 PMD의 빈 예외 처리 검사로 실행 환경을 확인한 뒤, 반복되는 계층 위반이 있으면 ArchUnit으로 넘어간다. 아래 순서는 소규모 팀을 위한 제안이다.</p>
+<table class="cols3">
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>무엇을 하나</th>
+<th>다음으로 넘어갈 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="순서">1. 로컬에서 관찰</td>
+<td data-label="무엇을 하나">최근 PR에서 반복된 문제를 찾고, 가장 쉬운 규칙으로 현재 개발 브랜치를 검사한다.</td>
+<td data-label="다음으로 넘어갈 기준">실제 문제와 허용해야 할 예외를 각각 설명할 수 있다.</td>
+</tr>
+<tr class="even">
+<td data-label="순서">2. 과거 사례로 시험</td>
+<td data-label="무엇을 하나">과거 잘못된 코드를 임시 작업 공간에 재현한다. 같은 명령을 수정 전과 후에 실행한다.</td>
+<td data-label="다음으로 넘어갈 기준">의도한 규칙만 수정 전에 실패하고 수정 뒤 통과한다. 대상 파일 수와 테스트 수가 0이 아니다.</td>
+</tr>
+<tr class="odd">
+<td data-label="순서">3. Jenkins에서 비교</td>
+<td data-label="무엇을 하나">개발자와 같은 버전으로 기준 브랜치와 PR을 검사한다. 처음 몇 건은 결과만 공유한다.</td>
+<td data-label="다음으로 넘어갈 기준">기존 문제와 이번 PR의 새 문제를 구분한다. 분석기 오류나 보고서 누락도 알아차린다.</td>
+</tr>
+<tr class="even">
+<td data-label="순서">4. 새 위반을 차단</td>
+<td data-label="무엇을 하나">오탐이 적고 팀이 동의한 규칙만 필수 검사로 등록한다. 원인과 고치는 방법을 출력한다.</td>
+<td data-label="다음으로 넘어갈 기준">새 위반이 있는 시험 PR은 병합이 막히고, 수정하면 같은 PR이 통과한다.</td>
+</tr>
+<tr class="odd">
+<td data-label="순서">5. 실행 증거를 추가</td>
+<td data-label="무엇을 하나">반복 장애가 많거나 영향이 큰 기능의 정상·실패 경로를 테스트한다.</td>
+<td data-label="다음으로 넘어갈 기준">담당자가 결과를 보고 어떤 동작을 검증했고 무엇을 확인하지 못했는지 판단할 수 있다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="기존-코드에-경고가-많을-때">기존 코드에 경고가 많을 때</h3>
+<p><strong>기준선</strong>은 도입 전에 이미 존재했던 위반의 목록이다. 기준 브랜치에서 문제 하나를 고치고 다른 하나를 새로 만들면 총건수는 같다. 그 경우에도 새 문제 하나를 반드시 표시해야 한다.</p>
+<table class="cols3">
+<thead>
+<tr class="header">
+<th>영역</th>
+<th>기존 위반을 관리하는 방법</th>
+<th>주의할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="영역">Java 구조</td>
+<td data-label="기존 위반을 관리하는 방법"><a href="https://www.archunit.org/userguide/html/000_Index.html#_freezing_arch_rules" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">ArchUnit의 FreezingArchRule</a>로 첫 목록을 검토하고 Git에 저장</td>
+<td data-label="주의할 점">CI에서는 기준선을 다시 만들지 않는다. 해결해 사라진 항목도 반영한다.</td>
+</tr>
+<tr class="even">
+<td data-label="영역">Android</td>
+<td data-label="기존 위반을 관리하는 방법"><a href="https://developer.android.com/studio/write/lint?hl=ko" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">lint-baseline.xml</a>을 검토해 버전 관리</td>
+<td data-label="주의할 점">빌드 변형별 검사 범위를 확인한다. 경고를 없애려고 매번 파일을 재생성하면 새 문제도 가려진다.</td>
+</tr>
+<tr class="odd">
+<td data-label="영역">Vue</td>
+<td data-label="기존 위반을 관리하는 방법"><a href="https://eslint.org/docs/latest/use/suppressions" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">최신 ESLint의 일괄 억제 기능</a>을 쓰거나, 위반 없는 작은 폴더에서 시작</td>
+<td data-label="주의할 점">파일·규칙별 수량 억제로는 같은 파일 안에서 기존 오류와 새 오류가 교체되는 사례를 놓칠 수 있다. 구버전 지원 여부를 확인한다.</td>
+</tr>
+<tr class="even">
+<td data-label="영역">PMD 등</td>
+<td data-label="기존 위반을 관리하는 방법"><a href="https://www.jenkins.io/doc/pipeline/steps/warnings-ng/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Jenkins Warnings NG</a>의 기준 빌드 비교 사용</td>
+<td data-label="주의할 점"><code>NEW</code>는 새 이슈를 추적하고 <code>DELTA</code>는 총건수의 차이만 본다. 대규모 파일 이동 후에는 오탐을 확인한다.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>예외는 이유와 검토자, 해제할 시점을 남긴다.</strong> 규칙 변경이나 기준선 확대는 구현과 구분해 검토한다. 기존 비밀값 노출과 심각한 권한 오류는 별도 조치 대상으로 즉시 분류한다.</p>
+</section><section id="s05"><h2><span class="secno">05</span>첫 실행 예시</h2>
+<p>아래 예시는 개인 개발 PC나 격리된 사내 분석 작업에서 사용할 수 있는 출발점이다. 파일 경로, 플러그인 버전과 패키지명은 예시다. 각 저장소에서 실행된 결과를 의미하지 않는다.</p>
+<h3 id="results">예시 코드로 확인한 결과</h3>
+<p>가이드의 검사 명령과 규칙을 별도 예제에 적용했다. 같은 입력을 한 군데씩 고쳐 결과가 바뀌는지 봤다. 수치는 이 예제에서 관찰한 값이다.</p>
+<table class="cols3">
+<thead>
+<tr class="header">
+<th>도구</th>
+<th>문제가 있는 예제</th>
+<th>수정 뒤 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="도구">PMD 7.28.0</td>
+<td data-label="문제가 있는 예제">숫자 변환 실패를 잡고 아무 처리도 하지 않아 경고 1건</td>
+<td data-label="수정 뒤 결과">원인을 포함해 다시 예외를 던지자 경고 0건</td>
+</tr>
+<tr class="even">
+<td data-label="도구">CPD 7.28.0</td>
+<td data-label="문제가 있는 예제">두 파일 사이에서 40줄, 132토큰의 동일 코드 발견</td>
+<td data-label="수정 뒤 결과">두 번째 구현에서 중복 부분을 없애자 중복 0건</td>
+</tr>
+<tr class="odd">
+<td data-label="도구">ArchUnit 1.5.1</td>
+<td data-label="문제가 있는 예제">Controller에 Mapper 필드와 직접 호출이 있어 위반 2건, 테스트 1개 실패</td>
+<td data-label="수정 뒤 결과">Service에만 의존하게 바꾸자 테스트 1개 통과</td>
+</tr>
+<tr class="even">
+<td data-label="도구">ESLint 10.17.0 + Vue 플러그인 10.13.0</td>
+<td data-label="문제가 있는 예제">자식 컴포넌트가 전달받은 상태를 직접 바꿔 오류 1건</td>
+<td data-label="수정 뒤 결과">이벤트 발행으로 바꾸자 오류 0건</td>
+</tr>
+</tbody>
+</table>
+<p>Java 예제는 OpenJDK 21에서 소스와 바이트코드 대상을 8로 지정하고 JUnit 4.13.2로 실행했다. Vue 예제는 Node 24.24.0과 vue-eslint-parser 10.5.1에서 단일 파일 컴포넌트의 린트 결과만 확인했다. PMD와 CPD는 보고 전용 옵션 때문에 위반이 있어도 정상 종료했다. <strong>프로세스가 정상 종료해도 보고서에 위반이 남을 수 있다.</strong> Android 앱, 사내 Jenkins, 실제 인증·DB 동작은 이 실험에 포함하지 않았다.</p>
+<h3 id="pmd">Java 소스만 있는 상태에서 PMD 돌리기</h3>
+<p>공식 <a href="https://docs.pmd-code.org/latest/pmd_userdocs_installation.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">PMD 7 배포판</a>을 사내 승인 경로로 준비한 뒤 <code>bin</code>을 PATH에 넣고 백엔드 모듈 루트에서 실행한다. Windows PowerShell에서 <code>pmd</code>가 인식되지 않으면 <code>pmd.bat</code>의 실제 경로를 지정한다. 첫 명령은 빈 예외 처리 한 항목만 검사한다.</p>
+<div class="code-box"><div class="code-label">SHELL<span>가로 스크롤 ↔</span></div><pre class="sh" tabindex="0"><code>pmd check --dir src/main/java -R category/java/errorprone.xml/EmptyCatchBlock --format xml --report-file pmd-pilot.xml --no-fail-on-violation
+pmd cpd --minimum-tokens 100 --dir src/main/java --language java --no-fail-on-violation</code></pre>
+</div><p><a href="https://docs.pmd-code.org/latest/pmd_rules_java_errorprone.html#emptycatchblock" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">EmptyCatchBlock</a>으로 잡힌 코드에서 예외가 무시돼 호출자는 성공으로 오해하는지 살펴본다. 오류가 난 저장 요청의 응답과 DB 변경 여부도 확인한다. <a href="https://docs.pmd-code.org/latest/pmd_userdocs_cpd.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">CPD</a>의 100은 중복으로 볼 최소 토큰 수의 예시다. 줄 수와 다르다. 중복이 검출돼도 업무상 함께 바뀌는 코드인지 보고 통합한다.</p>
+<p><code>--no-fail-on-violation</code>은 관찰 기간에 위반만으로 프로세스가 실패하지 않게 한다. <a href="https://docs.pmd-code.org/latest/pmd_userdocs_cli_reference.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">PMD 종료 코드</a>에서 실행 오류를 무시하는 옵션은 켜지 않는다. 신규 위반으로 차단할 때에는 보고서를 비교하는 후속 단계가 실제로 실패하거나, 깨끗한 범위에 한해 이 옵션을 제거해야 한다.</p>
+<h3 id="arch">Java에서 팀 규칙 하나를 테스트로 만들기</h3>
+<p><a href="https://www.archunit.org/getting-started" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">ArchUnit 설치 안내</a>에 따라 테스트 범위로만 <code>com.tngtech.archunit:archunit</code>을 추가한다. <a href="https://github.com/TNG/ArchUnit/blob/main/build.gradle" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">빌드 설정에서 Java 8 지원</a>을 확인할 수 있다. 아래 코드는 JUnit 4를 이미 사용하는 프로젝트를 가정한다. JUnit 5에서는 <code>Test</code>를 해당 프로젝트의 Jupiter 버전으로 가져온다. 실제 프로젝트 패키지와 폴더명을 먼저 맞춘다.</p>
+<div class="code-box"><div class="code-label">JAVA<span>가로 스크롤 ↔</span></div><pre class="java" tabindex="0"><code>import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import org.junit.Test;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+public class LayerBoundaryTest {
+    @Test
+    public void controllersMustNotDependOnMappers() {
+        ArchRule rule = noClasses().that().resideInAPackage("..controller..")
+            .should().dependOnClassesThat().resideInAPackage("..mapper..")
+            .because("저장 요청은 공통 권한 검사를 수행하는 Service를 거쳐야 합니다");
+
+        rule.check(new ClassFileImporter()
+            .withImportOption(new ImportOption.DoNotIncludeTests())
+            .importPackages("com.example.inspection"));
+    }
+}</code></pre>
+</div><p>검사 대상은 컴파일된 클래스의 정적 의존이다. 필드 타입으로만 Mapper를 참조해도 잡힐 수 있고, 다른 패키지에 있는 Mapper나 문자열로 찾는 동적 호출은 놓칠 수 있다. 실제 계층 구조와 규칙이 일치하는지 과거 위반으로 확인한다. <a href="https://www.archunit.org/userguide/html/000_Index.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">ArchUnit 규칙 문법</a></p>
+<p>기존 위반이 많다면 <code>rule.check(...)</code>의 수신 객체를 <code>FreezingArchRule.freeze(rule)</code>로 바꾸고 <code>com.tngtech.archunit.library.freeze.FreezingArchRule</code>을 가져온다. 최초 한 번만 로컬에서 <code>-Darchunit.freeze.store.default.allowStoreCreation=true</code>를 <strong>테스트 JVM</strong>에 전달해 기준선을 만들고 목록을 검토한다. CI에서는 이 옵션을 끈다. <a href="https://www.archunit.org/userguide/html/000_Index.html#_freezing_arch_rules" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">공식 기준선 설정</a></p>
+<h3 id="vue">Vue 2에서 기존 빌드와 검사 환경 분리하기</h3>
+<p>먼저 <code>package.json</code>의 <code>scripts.lint</code>와 설치된 ESLint, 플러그인 버전을 확인한다. 기존 스크립트가 자동 수정까지 실행한다면 보고 전용 명령을 따로 둔다. 최신 <a href="https://eslint.org/docs/latest/use/getting-started" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">ESLint</a>와 <a href="https://eslint.vuejs.org/user-guide/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Vue 플러그인</a>은 Node 10에서 실행할 수 없다. 앱 빌드가 Node 10에 묶여 있다면 기존 잠금 파일을 유지하고, 예를 들어 Node 24를 사용하는 별도 분석 작업을 마련한다.</p>
+<p>다음은 JavaScript 기반 Vue 2 화면만 대상으로 삼는 최소 예시다. 사내 저장소에서 호환되는 <code>eslint</code>, <code>eslint-plugin-vue</code>, <a href="https://github.com/vuejs/vue-eslint-parser" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">vue-eslint-parser</a>를 <code>tools/quality</code> 아래 독립 패키지로 설치하고 버전을 고정한다. <code>tools/quality/eslint.config.mjs</code>에 다음과 같이 설정한다.</p>
+<div class="code-box"><div class="code-label">JAVASCRIPT<span>가로 스크롤 ↔</span></div><pre class="js" tabindex="0"><code>import vue from 'eslint-plugin-vue'
+import vueParser from 'vue-eslint-parser'
+
+export default [{
+  files: ['src/**/*.vue'],
+  languageOptions: { parser: vueParser, sourceType: 'module' },
+  plugins: { vue },
+  rules: { 'vue/no-mutating-props': 'error' }
+}]</code></pre>
+</div><p>저장소 루트에서 분석용 Node로 실행한다. 아래 예시는 <a href="https://eslint.vuejs.org/rules/no-mutating-props.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">부모가 전달한 값의 직접 변경</a>만 검사한다. 전용 문법을 쓰는 화면은 프로젝트에 맞는 파서 설정을 추가한다.</p>
+<div class="code-box"><div class="code-label">SHELL<span>가로 스크롤 ↔</span></div><pre class="sh" tabindex="0"><code>node tools/quality/node_modules/eslint/bin/eslint.js --config tools/quality/eslint.config.mjs "src/**/*.vue"</code></pre>
+</div><p>팀에서 공통 HTTP 모듈 사용을 합의했다면, 화면 폴더에만 <a href="https://eslint.org/docs/latest/rules/no-restricted-imports" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">no-restricted-imports</a>로 <code>axios</code>의 직접 import를 제한할 수 있다. 경고에 사용해야 할 공통 모듈 경로를 명시한다. 이 규칙은 정적 import를 검사하므로 동적 import나 다른 호출 방식은 별도로 살펴본다.</p>
+<h3 id="android">Android에서 실제 배포 조합 확인하기</h3>
+<p>앱 모듈 이름이 <code>app</code>이고 <code>domesticDebug</code>와 <code>scsDebug</code>가 존재한다는 가정이다. 먼저 첫 줄의 작업 목록에서 실제 이름을 확인한다. Windows PowerShell에서는 <code>./gradlew</code>를 <code>.\gradlew.bat</code>로 바꾼다.</p>
+<div class="code-box"><div class="code-label">SHELL<span>가로 스크롤 ↔</span></div><pre class="sh" tabindex="0"><code>./gradlew :app:tasks --all
+./gradlew :app:lintDomesticDebug :app:lintScsDebug</code></pre>
+</div><p><a href="https://developer.android.com/studio/write/lint?hl=ko" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Android 문서</a>에 따르면 기본 <code>lint</code> 작업만으로 모든 변형을 검사했다고 볼 수 없다. 운영 전에는 실제 배포 변형도 별도로 확인한다. 신규 <code>NewApi</code> 위반이 없는지 먼저 보고, 권한이 거절된 경우의 UI는 단말이나 허용된 테스트 환경에서 검증한다.</p>
+<h3 id="secrets">저장소에서 비밀값 검사하기</h3>
+<p>승인된 <a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Gitleaks CLI</a>를 사용한다. 아래 명령은 현재 체크아웃에서 접근 가능한 Git 이력을 검사한다. 커밋되지 않은 파일이나 내려받지 않은 브랜치까지 모두 봤다고 해석할 수 없다. 전체 이력은 초기에 별도 작업으로 점검하고 PR은 기준 커밋과 대상 커밋을 명시해 범위를 줄인다.</p>
+<div class="code-box"><div class="code-label">SHELL<span>가로 스크롤 ↔</span></div><pre class="sh" tabindex="0"><code>gitleaks git --redact=100 .</code></pre>
+</div><p>로그와 표준 출력 마스킹을 켠 상태에서도 별도 보고서에 민감 정보가 남는지 점검한다. 실제로 유효한 키가 노출됐다면 <a href="https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">폐기·교체 절차를 우선 확인</a>하고 원문을 PR에 올리지 않는다. CLI는 MIT이며 <a href="https://github.com/gitleaks/gitleaks-action" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">조직 소유 저장소용 공식 GitHub Action</a>에는 별도 무료 키 요건이 있다. Jenkins에서 CLI만 사용할 수 있다.</p>
+</section><section id="s06"><h2><span class="secno">06</span>병합 근거를 만드는 방법</h2>
+<h3 id="jenkins와-github-enterprise">Jenkins와 GitHub Enterprise</h3>
+<ol type="1">
+<li><strong>기준을 고정한다.</strong> 같은 버전의 분석기와 규칙으로 기준 브랜치와 병합 예정 코드를 비교한다. Jenkins 작업이 실제로 어느 커밋을 검사했는지 기록한다. 기준 빌드가 없다면 새 경고 수를 판단할 수 없다고 표시한다.</li>
+<li><strong>검사 누락을 실패로 처리한다.</strong> 보고서가 없거나 대상 파일이 0개인 경우, 테스트가 실행되지 않은 경우를 통과로 기록하지 않는다. PMD XML과 Android Lint XML처럼 분석기별 결과 형식을 맞추고 보고서가 정상적으로 읽히는지 확인한다.</li>
+<li><strong>작게 차단한다.</strong> 예를 들어 PMD에서 중요 규칙 한 개만 담은 보고서를 만들었다면 <a href="https://www.jenkins.io/doc/pipeline/steps/warnings-ng/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Warnings NG</a>에서 <code>NEW</code>, 임계값 <code>1</code>, 실패 처리 <code>FAILURE</code>로 새 위반 한 건부터 실패하게 만들 수 있다. 전체 경고가 섞인 보고서에 이 설정을 적용하면 가벼운 지적도 전부 차단한다. 먼저 시험 PR로 검증한다.</li>
+<li><strong>결과를 병합 조건에 연결한다.</strong> Jenkins가 게시하는 상태 이름을 확인한 후 <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">GitHub 브랜치 보호의 필수 상태 검사</a>에 등록한다. 기준 브랜치가 바뀌어도 최신 조합으로 검사되도록 브랜치 최신화 또는 병합 전 재검증을 적용한다.</li>
+<li><strong>위험에 맞춰 코드를 읽는다.</strong> 인증·권한, 공통 모듈, SQL 변경, 트랜잭션, DB 마이그레이션은 담당자가 주요 변경 줄과 실패 시나리오를 직접 검토한다. 단순 화면 변경에는 변경 전후 화면과 관련 회귀 테스트를 우선한다.</li>
+</ol>
+<h3 id="template">저장 기능 PR에 붙이는 검토 양식</h3>
+<p>아래 대괄호 안은 팀에서 실행 후 채울 자리다. 자동화되지 않은 항목은 수동 확인과 미확인을 명확히 구분한다.</p>
+<div class="code-box"><div class="code-label">TEXT<span>가로 스크롤 ↔</span></div><pre class="text" tabindex="0"><code>요구사항     [누가 어떤 상태에서 저장할 수 있는가]
+검사 대상    [PR 커밋 / 기준 커밋 / 빌드 링크]
+정적 검사    [검사한 범위 / 새 위반 / 예외 사유와 만료일]
+정상 동작    [허용된 사용자가 저장하고 재조회한 결과]
+거절 동작    [권한이 없는 사용자에게 약속된 응답 / 저장 전후 데이터 비교]
+회귀 테스트  [이전 코드의 실패 근거 / 수정 코드의 통과 근거]
+남은 위험    [확인하지 못한 환경이나 경로 / 담당자]
+사람 검토    [권한 조건, SQL 범위, 트랜잭션 경계 중 확인한 내용]</code></pre>
+</div><p>예를 들어 정상 저장만 확인한 화면 캡처로는 거절 시 데이터가 바뀌지 않았음을 알 수 없다. 권한이 없는 테스트 계정으로 합의된 거절 응답을 확인하고, 테스트 데이터도 다시 조회한다. 실제 화면 기록에는 사용자 정보나 네트워크 내용이 남을 수 있으므로 필요한 부분만 접근이 제한된 곳에 둔다.</p>
+<h3 id="claude-code로-첫-후보만-찾을-때">Claude Code로 첫 후보만 찾을 때</h3>
+<div class="code-box"><div class="code-label">TEXT<span>가로 스크롤 ↔</span></div><pre class="text" tabindex="0"><code>최근 병합한 PR과 수정 커밋 중 접근 가능한 자료만 읽어 줘.
+같은 유형이 두 번 이상 반복된 리뷰 지적을 찾아 근거가 된 파일과 커밋을 적어 줘.
+접근할 수 없는 PR이나 댓글은 확인하지 못했다고 명시해 줘.
+설계 변경, 타입, 기존 린트 규칙, 행동 테스트 순으로 예방할 방법을 검토해 줘.
+가장 저렴하게 확인할 수 있는 후보 1개를 골라 줘.
+과거 코드에서 실패하고 현재 코드에서 통과하는지 확인할 절차와 예상 오탐을 알려 줘.
+아직 파일은 바꾸지 말고 비밀값, 접속 정보, 개인정보 원문은 출력하지 마.</code></pre>
+</div><p>도입 후에는 반복 지적 수, 새 경고 중 실제 수정으로 이어진 비율, PR 검사 소요 시간, 배포 후 발견한 결함을 함께 본다. 오탐이 많고 고치는 방법을 설명하기 어려운 규칙은 보고 전용으로 되돌린다.</p>
+</section><section id="s07"><h2><span class="secno">07</span>사내 도입 전 확인 사항</h2>
+<p><strong>검토 범위는 상용 기업 내부의 개발·검사 용도다.</strong> 조사한 라이선스에서는 이 용도의 실행을 허용한다. 같은 이름의 별도 제품과 재배포 조건, 조직별 승인 여부는 직접 도입할 버전을 기준으로 확인해야 한다.</p>
+<table class="cols2">
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>담당자가 확인할 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="항목"><a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">MIT</a></td>
+<td data-label="담당자가 확인할 내용">사본이나 소프트웨어의 상당 부분을 제공할 때 저작권과 허가 고지를 보존한다.</td>
+</tr>
+<tr class="even">
+<td data-label="항목"><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Apache-2.0</a></td>
+<td data-label="담당자가 확인할 내용">재배포 시 라이선스 사본을 포함하고 해당하는 변경 고지와 NOTICE 조건을 지킨다.</td>
+</tr>
+<tr class="odd">
+<td data-label="항목"><a href="https://pmd.github.io/pmd/license.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">PMD 전용 조건</a></td>
+<td data-label="담당자가 확인할 내용">자체 BSD 계열 조건에 별도 감사 표기 조항이 있다. 재배포에 최종 사용자 문서를 포함하면 해당 문구를 확인한다. 일부 코드는 Apache-2.0이다.</td>
+</tr>
+<tr class="even">
+<td data-label="항목"><a href="https://github.com/spotbugs/spotbugs/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">LGPL 2.1</a></td>
+<td data-label="담당자가 확인할 내용">독립 실행과 라이브러리 결합·수정본 배포의 의무가 다르다. 사내 승인 기준이 엄격하면 별도 후보로 관리한다.</td>
+</tr>
+<tr class="odd">
+<td data-label="항목">포함 범위</td>
+<td data-label="담당자가 확인할 내용">도구를 테스트·빌드 단계에 두고 WAR·APK에 포함되는지 확인한다. 의존 패키지, 규칙 묶음, 브라우저 바이너리, <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Android SDK</a> 등의 조건은 각각 다를 수 있다. 협력사·다른 법인에 이미지나 설치본을 제공할 때도 확인한다.</td>
+</tr>
+<tr class="even">
+<td data-label="항목">망 분리</td>
+<td data-label="담당자가 확인할 내용">버전과 체크섬을 고정하고 승인된 내부 저장소를 사용한다. 설치 시 다운로드와 분석할 때의 외부 통신을 나눠 확인한다.</td>
+</tr>
+<tr class="odd">
+<td data-label="항목">의존성 취약점 정보</td>
+<td data-label="담당자가 확인할 내용"><a href="https://dependency-check.github.io/DependencyCheck/data/index.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Dependency-Check 외부 데이터 원천</a>을 확인하고 사내 미러·갱신 절차를 둔다. <a href="https://dependency-check.github.io/DependencyCheck/analyzers/oss-index-analyzer.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">OSS Index 분석기</a>는 패키지 식별자를 전송하므로 사용 여부를 먼저 정한다. <a href="https://github.com/dependency-check/DependencyCheck" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">실행 JDK 및 캐시 요구사항</a>을 확인한다.</td>
+</tr>
+<tr class="even">
+<td data-label="항목">결과물</td>
+<td data-label="담당자가 확인할 내용">보고서, 스크린샷, <a href="https://playwright.dev/docs/trace-viewer" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Playwright trace</a>의 보관 기간과 열람 권한을 정한다. 외부 뷰어에 사내 자료를 업로드하지 않는다.</td>
+</tr>
+</tbody>
+</table>
+<p class="end"><strong>첫 목표</strong>는 실제로 재발한 문제 한 가지를 다음 PR에서 자동 검출하고, 업무 동작 한 가지를 실행 결과로 증명하는 것이다. 이 두 가지가 안정적으로 작동하면 그 다음 규칙을 추가한다.</p>
+</section>
+<footer><span>공개 자료 조사 기준일 · 2026. 12. 15.</span><a href="#top">맨 위로 ↑</a></footer></main></div>
+</body></html>

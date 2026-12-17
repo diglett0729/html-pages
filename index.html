@@ -93,7 +93,7 @@ layout: null
                 {%- unless forloop.last -%}/{%- endunless -%}
               {%- endfor -%}
             {%- endcapture -%}
-            <li><a href="{{ '/html/' | relative_url }}{{ link_path | escape }}">{{ path | escape }}</a></li>
+            <li><a href="{{ '/html/' | relative_url }}{{ link_path | escape }}" data-document-link>{{ path | escape }}</a></li>
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
@@ -106,5 +106,24 @@ layout: null
       <ul role="list">{{ document_links }}</ul>
     {% endif %}
   </main>
+  <script>
+    async function displayDocumentTitle(link) {
+      try {
+        const response = await fetch(link.href);
+        if (!response.ok) return;
+
+        const documentTemplate = document.createElement('template');
+        documentTemplate.innerHTML = await response.text();
+        const title = documentTemplate.content.querySelector('title:not(svg title)')?.textContent.trim()
+          || documentTemplate.content.querySelector('h1')?.textContent.trim();
+
+        if (title) link.textContent = title.replace(/\s+/g, ' ');
+      } catch {
+        // The file path remains available when its title cannot be loaded.
+      }
+    }
+
+    document.querySelectorAll('[data-document-link]').forEach(displayDocumentTitle);
+  </script>
 </body>
 </html>
