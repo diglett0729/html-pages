@@ -1,0 +1,30 @@
+a.document-home-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2rem;
+  box-sizing: border-box;
+  margin: .5rem .875rem;
+  padding: 0 .625rem;
+  border: 1px solid currentColor;
+  border-radius: .375rem;
+  color: inherit;
+  font: 600 .8125rem / 1.3 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-decoration: none;
+}
+
+a.document-home-link:hover {
+  text-decoration: underline;
+}
+
+a.document-home-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media print {
+  a.document-home-link {
+    display: none;
+  }
+}
